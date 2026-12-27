@@ -1,0 +1,55 @@
+{
+  "None instead of False or an empty text: both are only asked whether they are true": [
+    "shell._Reader.word: line.redirection = None",
+    "shell._Reader.piece: return self.dollar(pos, letters, quoted=None)",
+    "shell._Reader.nested: return self.brackets(pos, \"()\", 1, quoted=None)",
+    "texts._markdown: fence = None",
+    "texts._prompted_only: goes_on = None",
+    "texts._Yaml.quoted: escaped = None",
+    "texts._Yaml.quoted: yield Piece(opening, self.content[opening : found.end()], readable=None)",
+    "infer._Walk._comparator: self._advise(first, is_value=None)",
+    "infer._Walk._call: good = None",
+    "call._Arguments.__init__: self.unclear = None",
+    "call._Arguments.__init__: may_be_value = None"
+  ],
+  "A first value that is always replaced, or never met, before it is used": [
+    "texts._markdown: fence, language, begin = \"\", \"XXXX\", 0",
+    "texts._markdown: fence, language, begin = \"\", \"\", 1",
+    "call._Arguments.__init__: may_be_value = True",
+    "shell._Reader.word: line.digits_end = pos if self.script[begin:pos].isdigit() else -2",
+    "texts._Yaml.block: last = first - 2"
+  ],
+  "A quote is searched after its opening one, so its place is never 0": [
+    "shell._Reader.single_quotes: stop = self.end if found <= 0 else found",
+    "shell._Reader.single_quotes: stop = self.end if found < 1 else found",
+    "shell._Reader.single_quotes: if found <= 0:",
+    "shell._Reader.single_quotes: if found < 1:"
+  ],
+  "Between two backticks there is no third one, and a place after the end counts as the end": [
+    "shell._Reader.backticks: signs = _BACKTICK.finditer(self.script, at + 1, )",
+    "shell._Reader.quotes_in_brackets: signs = _QUOTE.finditer(self.script, pos, )"
+  ],
+  "One level below the deepest no commands are read either way": [
+    "shell._Reader.quotes_in_brackets: if self.depth <= MAX_NESTING:"
+  ],
+  "A fence has three equal signs at least": [
+    "texts._markdown: if found and not (found[1][1] == \"`\" and \"`\" in found[2]):"
+  ],
+  "These patterns can match nothing, so they always match; the other branch is for the type checker": [
+    "texts._past: return found.end() if (found) or True else column"
+  ],
+  "Only saves time: the end of a quote that was never closed is not searched twice": [
+    "texts._Yaml.quoted: self.unclosed.add(None)"
+  ],
+  "Only the first of the kinds after the last argument is used, and strict only guards": [
+    "infer._Walk._call: kinds = function.arguments + function.arguments[-2:] * len(node.children)",
+    "infer._Walk._call: arguments = list(zip(node.children, kinds, strict=None))",
+    "infer._Walk._call: arguments = list(zip(node.children, kinds, ))",
+    "infer._wrong_call: kinds = function.arguments + function.arguments[-2:] * given",
+    "infer._wrong_call: for number, (child, allowed) in enumerate(zip(children, kinds, strict=None), start=1):",
+    "infer._wrong_call: for number, (child, allowed) in enumerate(zip(children, kinds, ), start=1):"
+  ],
+  "Runs while the module is loaded, before mutmut puts the change in": [
+    "functions._always: return lambda _: None"
+  ]
+}

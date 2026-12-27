@@ -97,5 +97,4 @@ skip_covered = true
 source_paths = ["src/aws_cli_query_validator"]
 only_mutate = ["src/aws_cli_query_validator/core/*"]
 also_copy = ["pyproject.toml"]
-max_children = 2
 pytest_add_cli_args = ["-m", "not slow"]
