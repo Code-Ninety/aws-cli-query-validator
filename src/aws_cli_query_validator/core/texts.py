@@ -1,10 +1,10 @@
 """Finds the shell texts in Markdown and YAML files."""
 
+import itertools
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal, TypeAlias
-import itertools
 
 Kind: TypeAlias = Literal["shell", "markdown", "yaml"]
 
