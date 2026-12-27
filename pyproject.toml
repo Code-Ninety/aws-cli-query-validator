@@ -78,8 +78,7 @@ ignore = [
   "D",       # the name of a test says what it checks
   "FBT001",  # a boolean stands in the table of a test
   "PLR2004", # expected numbers stand in the test
-  "S101",    # pytest works with assert
-]
+  "S101",    # pytest works with assert, "S603"]
 "scripts/**" = [
   "INP001", # scripts are no package
   "S603",   # they run our own fixed commands

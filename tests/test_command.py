@@ -214,3 +214,19 @@ def test_a_file_is_needed(capsys: pytest.CaptureFixture[str]) -> None:
         run()
     assert stop.value.code == 2
     assert "file" in capsys.readouterr().err
+
+
+def test_a_reader_that_stops_early_does_not_change_the_exit_code(tmp_path: Path) -> None:
+    file = tmp_path / "a.sh"
+    file.write_bytes(WRONG)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "aws_cli_query_validator", str(file)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert process.stdout
+    process.stdout.close()
+    assert process.stderr
+    with process.stderr:
+        assert b"Traceback" not in process.stderr.read()
+    assert process.wait(20) == 1
