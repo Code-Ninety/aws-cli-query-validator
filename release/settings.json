@@ -1,0 +1,42 @@
+{
+  "name": "AWS CLI Query Validator",
+  "organisation": "Code Ninety",
+  "account": "codeninety",
+  "repository": "Code-Ninety/aws-cli-query-validator",
+  "homepage": "https://codeninety.com/services/aws-partner-pakistan",
+  "maintainer": "Code Ninety, AWS consulting",
+  "licence": "MIT",
+  "short_text": "Finds wrong field names in the --query part of AWS CLI commands in your scripts",
+  "about": "A command and a Python library that read shell scripts, Markdown and YAML files, find the AWS CLI commands in them and check each --query: is it correct JMESPath, and does every field in it exist in what that command returns? A wrong field name gives an empty answer and no error in the AWS CLI. The tool names the file, the line, the wrong name and the names that do exist. It works offline, runs nothing from your scripts and needs no AWS account. It does not check queries put together from shell variables. MIT licence.",
+  "keywords": [
+    "aws cli",
+    "aws cli query",
+    "jmespath",
+    "jmespath validator",
+    "linter",
+    "shell script",
+    "botocore",
+    "devops"
+  ],
+  "usage": "pip install aws-cli-query-validator\naws-cli-query-validator deploy.sh",
+  "needs": [
+    "Python 3.11 or newer",
+    "A script, Markdown or YAML file with AWS CLI commands"
+  ],
+  "package": "aws-cli-query-validator",
+  "npm_package": "",
+  "image": "",
+  "sample_mode": "No AWS account, key or connection is needed, and nothing from your scripts is run.",
+  "smoke_tool": "",
+  "live_env": [],
+  "image_extras": [],
+  "sites": {
+    "pypi": true,
+    "npm": false,
+    "mcp_registry": false,
+    "dockerhub": false,
+    "anaconda": true,
+    "zenodo": true,
+    "codeberg": true
+  }
+}

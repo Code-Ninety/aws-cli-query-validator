@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "aws-cli-query-validator"
 version = "0.1.0"
-description = "Checks the --query part of AWS CLI commands in scripts, offline and without an AWS account"
+description = "Finds wrong field names in the --query part of AWS CLI commands in your scripts"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -13,7 +13,16 @@ authors = [{ name = "Code Ninety", email = "engineering@codeninety.com" }]
 requires-python = ">=3.11"
 # botocore holds AWS's own description of every answer; jmespath is the parser the AWS CLI uses.
 dependencies = ["botocore>=1.40", "jmespath>=1.0.1,<2"]
-keywords = ["aws", "aws-cli", "jmespath", "query", "linter", "shell"]
+keywords = [
+  "aws cli",
+  "aws cli query",
+  "jmespath",
+  "jmespath validator",
+  "linter",
+  "shell script",
+  "botocore",
+  "devops",
+]
 classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3 :: Only",
@@ -29,8 +38,10 @@ classifiers = [
 aws-cli-query-validator = "aws_cli_query_validator.__main__:main"
 
 [project.urls]
+Homepage = "https://codeninety.com/services/aws-partner-pakistan"
 Source = "https://github.com/Code-Ninety/aws-cli-query-validator"
 Issues = "https://github.com/Code-Ninety/aws-cli-query-validator/issues"
+Changelog = "https://github.com/Code-Ninety/aws-cli-query-validator/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/aws_cli_query_validator"]
