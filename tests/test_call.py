@@ -91,6 +91,34 @@ def test_says_why_a_call_is_not_read(script: str, code: str, message: str, at: i
     assert read(script) == Unread(at, code, message)
 
 
+@pytest.mark.parametrize(
+    ("script", "open_options"),
+    [
+        ("aws a b --query c", False),
+        ("aws a b --names $X --query c", False),
+        ("aws a b --names x --no-paginate --query c --output text", False),
+        ("aws a b --names=x$X x$X --query c", False),
+        ("aws a b $X --query c", True),
+        ('aws a b --query c "${X[@]}"', True),
+        ("aws a b --names x $X --query c", True),
+        ("aws a b --names=x $X --query c", True),
+        ("aws a b --debug $X --query c", True),
+        ("aws a b --profile p $X --query c", True),
+        ("aws a b --$X --query c", True),
+        ("aws a b --output $X --query c", True),
+        ("aws a b --output=$X --query c", True),
+    ],
+)
+def test_knows_when_options_may_come_from_a_variable(script: str, open_options: bool) -> None:
+    call = read(script)
+    assert isinstance(call, Call)
+    assert call.open_options is open_options
+
+
+def test_a_name_from_a_template_is_not_written_out() -> None:
+    assert read(f"aws {HOLE}{HOLE} b --query c") == Unread(17, "unclear-command", UNCLEAR)
+
+
 def test_the_query_keeps_its_places_and_holes() -> None:
     script = 'aws a b --query="x[$i].y"'
     call = read(script)

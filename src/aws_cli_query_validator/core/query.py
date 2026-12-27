@@ -79,18 +79,24 @@ def parse(query: str) -> Node:
 
 
 def has_open_hole(query: str) -> bool:
-    """Whether a ``HOLE`` stands outside the literals ``'...'`` and those in backticks."""
-    quote = ""
-    characters = iter(query)
-    for character in characters:
-        if character == HOLE and quote in ("", '"'):
-            return True
-        if quote and character == "\\":
-            next(characters, None)
-        elif character == quote:
-            quote = ""
-        elif not quote and character in "'`\"":
-            quote = character
+    """Whether what fills a ``HOLE`` can change more than one text or literal.
+
+    Between single quotes it can't. In backticks it can when the literal is no JSON without it.
+    """
+    at = 0
+    while at < len(query):
+        end = at + 1
+        if query[at] in "'`\"":
+            end = _end(query, at)
+        written = query[at:end]
+        at = end
+        if HOLE in written and not written.startswith("'"):
+            if not written.startswith("`"):
+                return True
+            try:
+                parse(written)
+            except QueryError:
+                return True
     return False
 
 

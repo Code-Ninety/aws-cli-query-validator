@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from aws_cli_query_validator.core.query import HOLE
 from aws_cli_query_validator.core.shell import Command, Hole, Word
 
 # The options of the AWS CLI that may stand before the service and the operation.
@@ -46,6 +47,8 @@ class Call:
     """The names of all options after the operation, without dashes: ``no-paginate``, ``limit``."""
     output: str | None
     """The value of ``--output``, if it is written there."""
+    open_options: bool
+    """Whether a variable may bring more options, or the value of ``--output``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +79,7 @@ def read_call(command: Command) -> Call | Unread | None:
         message = "a quote or bracket of this command is not closed"
         return Unread(at, "not-closed", message)
     names = arguments.names
-    if arguments.unclear or len(names) < 2 or any(name.holes for name in names):  # noqa: PLR2004
+    if arguments.unclear or len(names) < 2 or any(HOLE in name.text for name in names):  # noqa: PLR2004
         message = "the service or the operation is not written out"
         return Unread(at, "unclear-command", message)
     return Call(
@@ -85,6 +88,7 @@ def read_call(command: Command) -> Call | Unread | None:
         arguments.query,
         frozenset(arguments.options),
         arguments.output,
+        arguments.open or HOLE in (arguments.output or ""),
     )
 
 
@@ -99,22 +103,29 @@ class _Arguments:
         self.query: Word | None = None
         self.query_at: int | None = None
         self.unclear = False
+        self.open = False
+        may_be_value = False
         rest = iter(words)
         for word in rest:
-            if not word.text.startswith("--"):
-                if len(self.names) < 2:  # noqa: PLR2004 - service and operation
-                    self.names.append(word)
+            if word.text.startswith("--"):
+                may_be_value = self.option(word, rest)
                 continue
-            self.option(word, rest)
+            if len(self.names) < 2:  # noqa: PLR2004 - service and operation
+                self.names.append(word)
+            elif word.text.startswith(HOLE) and not may_be_value:
+                self.open = True
+            may_be_value = False
 
-    def option(self, word: Word, rest: Iterator[Word]) -> None:
+    def option(self, word: Word, rest: Iterator[Word]) -> bool:
+        """Read an option. Return whether the next word may be its value."""
         name, equals, value = word.text[2:].partition("=")
         if name not in _WITH_VALUE:
             if name not in _WITHOUT_VALUE and len(self.names) < 2:  # noqa: PLR2004
                 # It may or may not take the next word as its value.
                 self.unclear = True
             self.options.add(name)
-            return
+            self.open = self.open or HOLE in name
+            return not equals and name not in _WITHOUT_VALUE
         if name == "query":
             self.query_at = word.at[0]
         given = _after(word, len(word.text) - len(value)) if equals else next(rest, None)
@@ -125,6 +136,7 @@ class _Arguments:
             self.query = given
         elif name == "output":
             self.output = given.text
+        return False
 
 
 def _after(word: Word, length: int) -> Word:

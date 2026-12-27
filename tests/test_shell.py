@@ -55,6 +55,9 @@ def texts(script: str) -> list[list[str]]:
         ('a "$"', [["a", "$"]]),
         ("if a; then b; fi", [["if", "a"], ["then", "b"], ["fi"]]),
         ("X=1 a", [["X=1", "a"]]),
+        ("(( x << 2 ))\na", [["a"]]),
+        ("for ((i=(1<<3); i<9; i++)); do a; done", [["for"], ["do", "a"], ["done"]]),
+        ("((a b) | c)", [["a", "b"], ["c"]]),
         ("\N{GRINNING FACE} a", [["\N{GRINNING FACE}", "a"]]),
     ],
 )
@@ -82,6 +85,11 @@ def test_words(script: str, expected: list[list[str]]) -> None:
         ('a "x `b` y"', [["a", "x ~ y"], ["b"]]),
         ("a <(b c) d", [["a", "~", "d"], ["b", "c"]]),
         ("a $'b\\tc'", [["a", "b~c"]]),
+        ("(( $(a b) > 0 ))", [["~"], ["a", "b"]]),
+        ("a=$((b 'c)') | d)", [["a=~"], ["b", "c)"], ["d"]]),
+        ("a=$((b=1 c) | d) e", [["a=~", "e"], ["b=1", "c"], ["d"]]),
+        ('a "$((b "$c") | d)"', [["a", "~"], ["b", "~"], ["d"]]),
+        ("a $((b - c)) $((b -c)) d", [["a", "~", "~", "d"]]),
     ],
 )
 def test_places_that_the_shell_fills_in(script: str, expected: list[list[str]]) -> None:

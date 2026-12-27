@@ -209,6 +209,9 @@ def test_old_literals_are_read_without_a_warning() -> None:
         ("a[?b==\"it's\" && c=='~'].d", False),
         ("'~' ~ '~'", True),
         ("'open ~", False),
+        ('a[?b==`["c", ~]`].d', True),
+        ('a[?b==`"~"`].c', False),
+        ("a[?b==`x\\`~`].c", False),
     ],
 )
 def test_open_holes(query: str, expected: bool) -> None:

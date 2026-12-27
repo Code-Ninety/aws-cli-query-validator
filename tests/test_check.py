@@ -1,8 +1,10 @@
 """The library as a whole: queries and scripts, right, wrong and hostile."""
 
 import doctest
+import inspect
 import json
 import re
+import sys
 import time
 from typing import Any
 
@@ -102,6 +104,7 @@ def test_a_query_over_several_lines() -> None:
         ("$(cat query.txt)", [], ["variable"]),
         ("'Reservations[].'", ["syntax"], []),
         ("''", ["syntax"], []),
+        ('"Reservations[?contains(\\`[\\"a\\", $X]\\`, OwnerId)]"', [], ["variable"]),
         ("file://query.txt", ["syntax"], []),
         ("'Reservations[]", [], ["not-closed"]),
         ("'nope' --generate-cli-skeleton output", [], ["skeleton"]),
@@ -146,6 +149,45 @@ def test_pages() -> None:
     assert check_script(f"{script} --output text").findings
     assert check_query("s3api", "list-objects-v2", "KeyCount") == [found_at_start(found)]
     assert check_query("s3api", "list-objects-v2", "KeyCount", collected=False) == []
+
+
+@pytest.mark.parametrize("option", ["$MORE", '"${MORE[@]}"', "--output $FORMAT"])
+def test_options_from_a_variable_may_change_the_pages(option: str) -> None:
+    """They may hold --no-paginate, so a name is wrong only when neither answer has it."""
+    script = f"aws s3api list-objects-v2 --bucket b {option} --query"
+    assert check_script(f"{script} '[KeyCount, NextToken]'").findings == ()
+    assert codes(check_script(f"{script} Keycount")) == (["unknown-field"], [])
+    assert codes(check_script(f"aws ec2 describe-key-pairs {option} --query NextToken")) == (
+        ["unknown-field"],
+        [],
+    )
+
+
+def test_text_from_a_template_is_not_judged() -> None:
+    listeners = "aws elbv2 describe-listeners --query 'Listeners"
+    for port in ("${{ env.PORT }}", "{{ port }}", "${Port}", "<< parameters.port >>"):
+        assert codes(check_script(f"run: |\n  {listeners}[?Port==`{port}`]'", "yaml")) == ([], [])
+        report = check_script(f"run: |\n  {listeners}[{port}]'", "yaml")
+        assert codes(report) == ([], ["variable"])
+    region = f"run: {listeners}[].port' --region << parameters.region >>"
+    assert codes(check_script(region, "yaml")) == (["unknown-field"], [])
+    page = f"```sh\n{START.replace('--query', '--instance-ids <id> --query')}Nope\n```"
+    assert codes(check_script(page, "markdown")) == (["unknown-field"], [])
+
+
+def test_a_command_in_brackets_behind_a_dollar() -> None:
+    assert codes(check_script(f"id=$(({START}'Nope') | jq -r .id)")) == (["unknown-field"], [])
+
+
+@pytest.mark.parametrize("left", [200, 400, 600])
+def test_a_caller_deep_in_the_stack_gets_an_answer(left: int) -> None:
+    def call(depth: int) -> list[Finding]:
+        if depth:
+            return call(depth - 1)
+        return check_query("ec2", "describe-vpcs", "not_null(" * 240 + "@" + ")" * 240)
+
+    [found] = call(sys.getrecursionlimit() - len(inspect.stack()) - left)
+    assert found.code == "too-complex"
 
 
 def found_at_start(found: Finding) -> Finding:

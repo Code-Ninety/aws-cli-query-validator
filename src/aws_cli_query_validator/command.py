@@ -8,6 +8,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
+from stat import S_ISREG
 from typing import BinaryIO, TextIO
 
 from aws_cli_query_validator.check import Finding, Report, check_script
@@ -105,7 +106,12 @@ class _Command:
 
     def files(self, name: str) -> Iterator[str]:
         """Return the file, or the scripts inside the folder, in the order of their names."""
-        if name == "-" or not Path(name).is_dir():
+        try:
+            is_folder = name != "-" and Path(name).is_dir()
+        except OSError:
+            # Opening it as a file will say what is wrong.
+            is_folder = False
+        if not is_folder:
             yield name
             return
         found: list[Path] = []
@@ -116,14 +122,20 @@ class _Command:
             folders[:] = [inner for inner in folders if inner not in _LEFT_OUT]
             found += [Path(folder, one) for one in names]
         for path in sorted(found):
-            if not path.is_symlink() and self.is_script(path):
+            if self.is_script(path):
                 yield str(path)
 
     def is_script(self, path: Path) -> bool:
+        """Whether to read a file found in a folder: by its ending, or else by its first line."""
         suffix = path.suffix.lower()
-        if suffix or not path.is_file():
-            return (suffix in _SCRIPTS or suffix in _KINDS) and path.is_file()
+        if suffix and suffix not in _SCRIPTS and suffix not in _KINDS:
+            return False
         try:
+            # A link is no regular file here, nor is a pipe, which would never end.
+            if not S_ISREG(path.lstat().st_mode):
+                return False
+            if suffix:
+                return True
             with path.open("rb") as file:
                 return _STARTS_A_SHELL.match(file.readline(200)) is not None
         except OSError as error:

@@ -53,6 +53,13 @@ _BLANKS = " \t\r"
 _ENDS_A_WORD = _BLANKS + "\n;&|()<>"
 _CONTINUATION = re.compile(r"\\\r?\n")
 _REDIRECTION = re.compile(r"<<<|<<-|<<|<>|<&|<|>>|>&|>\||>|&>>|&>")
+# Blanks, a line that goes on, a comment, and arithmetic such as ``((x << 2))``. Arithmetic with
+# ``$(...)`` in it is read as commands, which finds those inside.
+_PASSED_OVER = re.compile(
+    r"[ \t\r]+|\\\r?\n|#[^\n]*|\(\((?:[^()\n`$]|\$(?!\()|\([^()\n`]*\))*+\)\)"
+)
+# Two words side by side are no arithmetic: ``$((aws ...) | jq)`` holds commands.
+_COMMANDS_IN_BRACKETS = re.compile(r"\$\(\([ \t]*[A-Za-z_/][\w./=-]*+[ \t]+[\w\"'$/]")
 _VARIABLE = re.compile(r"[A-Za-z_]\w*|[0-9@?#$*!-]", re.ASCII)
 _ESCAPE = re.compile(
     r"x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|c.|.", re.DOTALL
@@ -112,13 +119,8 @@ class _Reader:
         brackets = 0
         while pos < self.end:
             character = self.script[pos]
-            if character in _BLANKS:
-                pos += 1
-            elif skip := _CONTINUATION.match(self.script, pos, self.end):
+            if skip := _PASSED_OVER.match(self.script, pos, self.end):
                 pos = skip.end()
-            elif character == "#":
-                found = self.script.find("\n", pos, self.end)
-                pos = self.end if found < 0 else found
             elif (operator := self.redirection(pos)) is not None:
                 if line.digits_end == pos:
                     line.words.pop()
@@ -247,7 +249,9 @@ class _Reader:
         if not quoted and after in ("'", '"'):
             # ``$'...'`` has its own escapes; of ``$"..."`` only the dollar goes.
             return self.ansi_quotes(pos + 2, letters) if after == "'" else pos + 1
-        if self.script.startswith("$((", pos, self.end):
+        if self.script.startswith("$((", pos, self.end) and not _COMMANDS_IN_BRACKETS.match(
+            self.script, pos, self.end
+        ):
             letters.fill("variable", pos)
             return self.brackets(pos + 3, "()", 2, letters, quoted=quoted)
         if after == "(":

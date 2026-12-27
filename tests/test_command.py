@@ -1,5 +1,8 @@
 import io
 import json
+import os
+import subprocess
+import sys
 from importlib.metadata import version
 from pathlib import Path
 
@@ -144,6 +147,41 @@ def test_says_which_file_it_could_not_read_and_goes_on(
     assert err.startswith(f"{NAME}: -: The file is larger than 1 bytes.\n")
     monkeypatch.undo()
     assert run("-", stdin=b" " * 2_000_001)[0] == 2
+
+
+def test_a_name_too_long_for_a_file_is_no_crash() -> None:
+    code, _, err = run("a" * 5000)
+    assert code == 2
+    assert err.startswith(f"{NAME}: aaa")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has other rights")
+def test_a_file_that_may_not_be_looked_at_is_named(tmp_path: Path) -> None:
+    closed = tmp_path / "closed"
+    closed.mkdir()
+    (closed / "a.sh").write_bytes(WRONG)
+    (closed / "a.txt").write_bytes(WRONG)
+    (tmp_path / "b.sh").write_bytes(WRONG)
+    closed.chmod(0o400)
+    try:
+        code, out, err = run(str(tmp_path))
+    finally:
+        closed.chmod(0o700)
+    assert (code, out) == (2, f"{tmp_path / 'b.sh'}{LINES}")
+    assert err.splitlines()[0] == f"{NAME}: {closed / 'a.sh'}: Permission denied"
+
+
+def test_prints_names_that_the_terminal_cannot_show() -> None:
+    script = "aws sts get-caller-identity --query '\"\u65e5\"'".encode()
+    result = subprocess.run(
+        [sys.executable, "-m", "aws_cli_query_validator", "-"],
+        check=False,
+        input=script,
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "ascii"},
+    )
+    assert result.returncode == 1
+    assert result.stdout.startswith(b'-:1:38: "\\u65e5" is not in the answer')
 
 
 def test_nothing_from_a_script_controls_the_terminal() -> None:

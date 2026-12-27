@@ -6,6 +6,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal, TypeAlias
 
+from aws_cli_query_validator.core.query import HOLE
+
 Kind: TypeAlias = Literal["shell", "markdown", "yaml"]
 
 
@@ -14,7 +16,8 @@ class Piece:
     """A shell text inside a file.
 
     ``text`` is as long as the part of the file it stands for: its character ``i`` stands at
-    ``start + i`` in the file. What does not belong to the script is blanked out.
+    ``start + i`` in the file. What does not belong to the script is blanked out, and what a
+    template fills in, such as ``{{ x }}``, is made of ``HOLE``.
     """
 
     start: int
@@ -25,12 +28,25 @@ class Piece:
 
 def shell_pieces(content: str, kind: Kind) -> list[Piece]:
     """Return the shell texts of a file in their order. A shell script is one piece."""
+    content = _TEMPLATES[kind].sub(lambda found: HOLE * len(found[0]), content)
     if kind == "shell":
         return [Piece(0, content)]
     pieces = _markdown(content) if kind == "markdown" else _Yaml(content).pieces()
     return [piece for piece in pieces if piece.text.strip()]
 
 
+# What is filled in before a shell sees the text, so also between single quotes.
+_BRACES = r"\$?\{\{(?:[^{}\n]|\{[^{}\n]*\}|\}(?!\}))*+\}\}"
+_TEMPLATES: dict[Kind, re.Pattern[str]] = {
+    # Ansible, Jinja, Helm; GitHub with a dollar.
+    "shell": re.compile(_BRACES),
+    # Placeholders of a page: <instance-id>.
+    "markdown": re.compile(rf"{_BRACES}|(?<!<)<[A-Za-z](?:[\w .:/-]*\w)?>"),
+    # CircleCI, GitLab, CloudFormation and Azure Pipelines.
+    "yaml": re.compile(
+        rf"{_BRACES}|<<[ \t]*[\w.-]+[ \t]*>>|\$\[\[[^\[\]\n]*\]\]|\$\{{[\w.:]+\}}|\$\([\w.]+\)"
+    ),
+}
 _SHELLS = frozenset({"sh", "bash", "zsh", "shell", "console", "shell-session", "terminal"})
 _FENCE = re.compile(r"[ \t]*(`{3,}|~{3,})(.*)")
 _CALLS_AWS = re.compile(r"^[ \t]*(?:\$ +)?aws(?:[ \t]|\r?$)", re.MULTILINE)
@@ -83,7 +99,7 @@ def _prompted_only(text: str) -> str:
 
 
 _DASHES = re.compile(r"[ \t]*(?:-(?:[ \t]+|$))*")
-_KEY = re.compile(r"""(?:"[^"]*"|'[^']*'|(?:[^:'"{}\[\]|#]|:(?!\s|$))+?)[ \t]*:(?:[ \t]+|$)""")
+_KEY = re.compile(r"""(?:(?:"[^"]*"|'[^']*')[ \t]*|(?:[^:'"{}\[\]|#]|:(?!\s|$))++):(?:[ \t]+|$)""")
 _PROPERTIES = re.compile(r"(?:[&!]\S*(?:[ \t]+|$))*")
 _BLOCK = re.compile(r"([|>])[-+0-9]*(?:[ \t]+(?:#.*)?)?")
 

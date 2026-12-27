@@ -4,7 +4,13 @@ import re
 from bisect import bisect_right
 from dataclasses import dataclass
 
-from aws_cli_query_validator.answers import NotDescribed, answer, collected_answer, is_collected
+from aws_cli_query_validator.answers import (
+    NotDescribed,
+    answer,
+    collected_answer,
+    is_collected,
+    possible_answer,
+)
 from aws_cli_query_validator.core.call import Call, Unread, read_call
 from aws_cli_query_validator.core.infer import Problem, follow
 from aws_cli_query_validator.core.query import QueryError, has_open_hole, parse
@@ -108,10 +114,12 @@ def _problems(query: str, shape: Shape) -> tuple[Problem, ...]:
         message = f"the query is longer than {MAX_QUERY} characters"
         return (Problem(0, "too-complex", message),)
     try:
-        tree = parse(query)
+        return follow(parse(query), shape).problems
     except QueryError as error:
         return (Problem(error.at, error.code, error.message),)
-    return follow(tree, shape).problems
+    except RecursionError:
+        # Not from the command; a caller of the library may have used up Python's stack.
+        return (Problem(0, "too-complex", "nested too deeply for the stack that is left"),)
 
 
 def _run_by_shell(query: Word) -> int | None:
@@ -178,8 +186,12 @@ class _Script:
         """Compare the query with what the command returns."""
         service, operation = call.service, call.operation
         try:
-            collected = is_collected(service, operation, call.options, call.output)
-            shape = (collected_answer if collected else answer)(service, operation)
+            if not is_collected(service, operation, call.options, call.output):
+                shape = answer(service, operation)
+            elif call.open_options:
+                shape = possible_answer(service, operation)
+            else:
+                shape = collected_answer(service, operation)
         except NotDescribed as error:
             self.skip(start + call.query.at[0], "not-described", str(error))
             return

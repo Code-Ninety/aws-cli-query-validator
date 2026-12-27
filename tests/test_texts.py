@@ -4,6 +4,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from aws_cli_query_validator.core.query import HOLE
 from aws_cli_query_validator.core.texts import Kind, Piece, shell_pieces
 
 
@@ -13,7 +14,9 @@ def found(content: str, kind: Kind) -> list[str]:
     for piece in pieces:
         there = content[piece.start : piece.start + len(piece.text)]
         assert len(there) == len(piece.text)
-        assert all(ours in (theirs, " ") for ours, theirs in zip(piece.text, there, strict=True))
+        assert all(
+            ours in (theirs, " ", HOLE) for ours, theirs in zip(piece.text, there, strict=True)
+        )
     return [" ".join(piece.text.split()) for piece in pieces if piece.readable]
 
 
@@ -72,6 +75,44 @@ def test_yaml(content: str, expected: list[str]) -> None:
     assert found(content, "yaml") == expected
 
 
+@pytest.mark.parametrize(
+    ("content", "kind", "filled"),
+    [
+        ("a {{ b }}c", "shell", "{{ b }}"),
+        ("a: b '${{ c.d }}'", "yaml", "${{ c.d }}"),
+        ("a: b {{ c['d'] | default({}) }}", "yaml", "{{ c['d'] | default({}) }}"),
+        ("a: b << parameters.c-d >> e", "yaml", "<< parameters.c-d >>"),
+        ("a: b $[[ inputs.c ]]", "yaml", "$[[ inputs.c ]]"),
+        ("a: b '${AWS::Region}'", "yaml", "${AWS::Region}"),
+        ("a: b '$(Build.Id)'", "yaml", "$(Build.Id)"),
+        ("```sh\na <b> c\n```", "markdown", "<b>"),
+        ("```sh\na '<your b-c>' d\n```", "markdown", "<your b-c>"),
+    ],
+)
+def test_what_a_template_fills_in_is_not_known(content: str, kind: Kind, filled: str) -> None:
+    [piece] = shell_pieces(content, kind)
+    at = content.index(filled) - piece.start
+    assert piece.text[at : at + len(filled)] == HOLE * len(filled)
+    assert HOLE not in piece.text[:at] + piece.text[at + len(filled) :]
+
+
+@pytest.mark.parametrize(
+    ("content", "kind"),
+    [
+        ("a '${b}' <<c >>d <e>f", "shell"),
+        ("a {{b", "shell"),
+        ("a: b <<c\n  d\n", "yaml"),
+        ("a: b ${c:-d} $(e f)", "yaml"),
+        ("```sh\na <b >c <<d <e.f\n```", "markdown"),
+        ("```sh\na '[?b<c && d>e]'\n```", "markdown"),
+        ("```sh\na '[?b<c || d>e]'\n```", "markdown"),
+    ],
+)
+def test_what_only_looks_like_a_template(content: str, kind: Kind) -> None:
+    [piece] = shell_pieces(content, kind)
+    assert HOLE not in piece.text
+
+
 def test_a_folded_text_is_one_line_and_a_literal_one_is_not() -> None:
     [folded] = shell_pieces("run: >\n  aws a\n  --b\n", "yaml")
     [literal] = shell_pieces("run: |\n  aws a\n  --b\n", "yaml")
@@ -119,10 +160,13 @@ def test_any_text_is_read_and_every_piece_has_its_place(content: str, kind: Kind
         "- run: 'a\n",
         '"',
         "$ a \\\n",
+        "{{a ",
+        "<a ",
+        "{{ {a} ",
     ],
 )
 def test_long_texts_are_read_in_time(line: str, kind: Kind) -> None:
-    content = line * (1_000_000 // len(line))
+    content = "a" + line * (1_000_000 // len(line))
     start = time.process_time()
     shell_pieces(content, kind)
     assert time.process_time() - start < 5

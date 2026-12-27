@@ -1,6 +1,7 @@
 """Follows a query through the shape of an answer and reports what can never work."""
 
 import difflib
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
@@ -29,6 +30,9 @@ from aws_cli_query_validator.core.shapes import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+MAX_SORTED = 50
+"""After so many mistakes in one query the names that do exist are no longer sorted."""
 
 _UNORDERED = frozenset({"boolean", "null", "list", "object"})
 _KEYWORDS = frozenset({"true", "false", "null"})
@@ -108,6 +112,11 @@ class _Walk:
         self.problems.append(Problem(at, code, message, names))
         return Unknown()
 
+    def _closest(self, name: str, names: Iterable[str]) -> tuple[str, ...]:
+        if len(self.problems) < MAX_SORTED:
+            return closest(name, list(names))
+        return tuple(names)
+
     def _identity(self, _: Node, shape: Shape) -> Shape:
         return shape
 
@@ -122,7 +131,7 @@ class _Walk:
         if isinstance(shape, Record):
             if name in shape.fields:
                 return shape.fields[name]
-            names = closest(name, list(shape.fields))
+            names = self._closest(name, shape.fields)
             if name in shape.left_out:
                 message = (
                     f'"{name}" is left out when the AWS CLI collects all pages; '
@@ -135,7 +144,7 @@ class _Walk:
         message = f'"{name}" gives nothing here: it stands after {words(str(kind_of(shape)))}'
         names = ()
         if isinstance(shape, ListOf) and isinstance(shape.item, Record):
-            names = closest(name, list(shape.item.fields))
+            names = self._closest(name, shape.item.fields)
             if name in shape.item.fields:
                 message += f"; write [].{name}"
         return self._report(node.at, "not-an-object", message, names)
@@ -207,21 +216,20 @@ class _Walk:
                 return ListOf(Unknown())
         return ListOf(self.visit(right, left.item))
 
-    def _side(self, node: Node, shape: Shape, *, is_value: bool) -> Shape:
-        """Visit a side of a comparison or an argument, where a text may be meant."""
-        before = len(self.problems)
-        result = self.visit(node, shape)
-        if node.kind == "field" and len(self.problems) > before:
+    def _advise(self, node: Node, *, is_value: bool) -> None:
+        """After a side of a comparison or an argument was visited: a text may be meant."""
+        if node.kind == "field" and self.problems:
             problem = self.problems[-1]
-            if problem.code == "unknown-field":
+            if problem.at == node.at and problem.code == "unknown-field":
                 hint = _hint(node, is_value=is_value)
                 self.problems[-1] = replace(problem, message=problem.message + hint)
-        return result
 
     def _comparator(self, node: Node, shape: Shape) -> Shape:
         first, second = node.children
-        left = kind_of(self._side(first, shape, is_value=False))
-        right = kind_of(self._side(second, shape, is_value=True))
+        left = kind_of(self.visit(first, shape))
+        self._advise(first, is_value=False)
+        right = kind_of(self.visit(second, shape))
+        self._advise(second, is_value=True)
         if node.value in ("eq", "ne"):
             wrong = _never_equal(left, right)
         else:
@@ -269,7 +277,7 @@ class _Walk:
         function = FUNCTIONS.get(name)
         if function is None:
             message = f"there is no function {name}()"
-            names = closest(name, list(FUNCTIONS))
+            names = self._closest(name, FUNCTIONS)
             return self._report(node.at, "unknown-function", message, names)
         wrong = _wrong_call(name, function, node.children)
         if wrong:
@@ -286,7 +294,8 @@ class _Walk:
         for number, (child, allowed) in enumerate(arguments):
             if allowed == ("expref",):
                 continue
-            shapes[number] = self._side(child, shape, is_value=number > 0)
+            shapes[number] = self.visit(child, shape)
+            self._advise(child, is_value=number > 0)
             what = refusal(shapes[number], allowed)
             if what:
                 message = f"argument {number + 1} of {name}() cannot be {what}"

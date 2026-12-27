@@ -78,6 +78,15 @@ def collected_answer(service: str, operation: str) -> Shape:
     return _collected(theirs, name) if name in _pages(theirs) else _answer(theirs, name)
 
 
+def possible_answer(service: str, operation: str) -> Shape:
+    """Return the shape when nobody knows whether the pages are collected: the names of both."""
+    theirs, name = _operation(service, operation)
+    whole = _answer(theirs, name)
+    if name in _pages(theirs) and isinstance(whole, Record):
+        return Record("", {**whole.fields, "NextToken": Unknown()})
+    return whole
+
+
 def is_collected(
     service: str, operation: str, options: AbstractSet[str], output: str | None
 ) -> bool:

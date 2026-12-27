@@ -7,8 +7,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from aws_cli_query_validator.core.infer import Outcome, Problem, closest, follow
-from aws_cli_query_validator.core.query import HOLE, parse
+from aws_cli_query_validator.core.infer import MAX_SORTED, Outcome, Problem, closest, follow
+from aws_cli_query_validator.core.query import HOLE, MAX_DEPTH, parse
 from aws_cli_query_validator.core.shapes import (
     ListOf,
     MapOf,
@@ -491,6 +491,21 @@ def test_agrees_with_jmespath_on_any_data(data: Any, query: str) -> None:
     result = Witness().visit(compiled(query), data)
     assert admits(of(query, merged([data])).shape, result)
     assert not false_alarms(query, data)
+
+
+@pytest.mark.parametrize("around", ["not_null({})", "[{}]", "!{}", "x[?{}]"])
+def test_follows_the_deepest_query_that_is_read(around: str) -> None:
+    query = "Owner"
+    for _ in range(MAX_DEPTH - 1):
+        query = around.replace("{}", query)
+    of(query)
+
+
+def test_only_the_first_mistakes_of_a_query_have_sorted_names() -> None:
+    query = "[" + ", ".join(["hosts"] * (MAX_SORTED + 1)) + "]"
+    first, *_, last = of(query, Record("", {"Owner": TEXT, "Hosts": TEXT})).problems
+    assert first.names == ("Hosts", "Owner")
+    assert last.names == ("Owner", "Hosts")
 
 
 def test_time_grows_evenly() -> None:
