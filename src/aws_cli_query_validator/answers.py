@@ -99,9 +99,7 @@ def _listed(value: str | list[str] | None) -> list[str]:
 @cache
 def _loader() -> Loader:
     """Return a loader that reads the files inside botocore and nothing else."""
-    return Loader(
-        extra_search_paths=[Loader.BUILTIN_DATA_PATH], include_default_search_paths=False
-    )
+    return Loader(extra_search_paths=[Loader.BUILTIN_DATA_PATH], include_default_search_paths=False)
 
 
 @cache
