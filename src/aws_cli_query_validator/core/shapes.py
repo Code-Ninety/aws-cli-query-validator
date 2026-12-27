@@ -48,13 +48,33 @@ class Record:
 Shape: TypeAlias = Unknown | Scalar | ListOf | MapOf | Record
 
 
+# true and false are numbers to Python, so they are asked for first.
+_SCALARS: tuple[tuple[type, Scalar], ...] = (
+    (type(None), Scalar("null")),
+    (bool, Scalar("boolean")),
+    (int, Scalar("number")),
+    (float, Scalar("number")),
+    (str, Scalar("string")),
+)
+
+
 def shape_of(value: object) -> Shape:
     """Return the shape of a JSON value, such as the text between backticks in a query.
 
     The items of a list are joined with ``join``; an empty list is ``ListOf(Unknown())``.
     A number is ``int`` or ``float``. Objects become a ``Record`` with an empty ``where``.
     """
-    raise NotImplementedError
+    if isinstance(value, list):
+        item: Shape = Scalar("null")
+        for one in value:
+            item = join(item, shape_of(one))
+        return ListOf(item if value else Unknown())
+    if isinstance(value, dict):
+        return Record("", {name: shape_of(one) for name, one in value.items()})
+    for kind, scalar in _SCALARS:
+        if isinstance(value, kind):
+            return scalar
+    return Unknown()
 
 
 def join(first: Shape, second: Shape) -> Shape:
@@ -62,4 +82,12 @@ def join(first: Shape, second: Shape) -> Shape:
 
     ``null`` joined with anything gives the other one. Lists and maps join their contents.
     """
-    raise NotImplementedError
+    if first in (second, Scalar("null")):
+        return second
+    if second == Scalar("null"):
+        return first
+    if isinstance(first, ListOf) and isinstance(second, ListOf):
+        return ListOf(join(first.item, second.item))
+    if isinstance(first, MapOf) and isinstance(second, MapOf):
+        return MapOf(join(first.value, second.value))
+    return Unknown()
