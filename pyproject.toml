@@ -1,0 +1,101 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aws-cli-query-validator"
+version = "0.1.0"
+description = "Checks the --query part of AWS CLI commands in scripts, offline and without an AWS account"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Code Ninety", email = "engineering@codeninety.com" }]
+requires-python = ">=3.11"
+# botocore holds AWS's own description of every answer; jmespath is the parser the AWS CLI uses.
+dependencies = ["botocore>=1.40", "jmespath>=1.0.1,<2"]
+keywords = ["aws", "aws-cli", "jmespath", "query", "linter", "shell"]
+classifiers = [
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+
+[project.scripts]
+aws-cli-query-validator = "aws_cli_query_validator.__main__:main"
+
+[project.urls]
+Source = "https://github.com/Code-Ninety/aws-cli-query-validator"
+Issues = "https://github.com/Code-Ninety/aws-cli-query-validator/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aws_cli_query_validator"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/CHANGELOG.md"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests", "scripts"]
+enable_error_code = ["ignore-without-code", "possibly-undefined", "redundant-expr", "truthy-bool"]
+warn_unreachable = true
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "scripts"]
+extend-exclude = ["mutants"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # the formatter decides on trailing commas
+  "CPY",    # LICENSE covers every file
+  "D203",   # contradicts D211
+  "D213",   # contradicts D212
+  "EM",     # a message may stand where the error is raised
+  "TRY003", # the same
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "ANN401",  # JSON data can be anything
+  "D",       # the name of a test says what it checks
+  "FBT001",  # a boolean stands in the table of a test
+  "PLR2004", # expected numbers stand in the test
+  "S101",    # pytest works with assert
+]
+"scripts/**" = [
+  "INP001", # scripts are no package
+  "S603",   # they run our own fixed commands
+  "T201",   # they print
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-q"]
+xfail_strict = true
+markers = ["slow: takes seconds; left out when the core is changed on purpose (mutation)"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["aws_cli_query_validator"]
+# Only joins the command to the process: covered by scripts/package.py.
+omit = ["src/aws_cli_query_validator/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+
+[tool.mutmut]
+source_paths = ["src/aws_cli_query_validator"]
+only_mutate = ["src/aws_cli_query_validator/core/*"]
+also_copy = ["pyproject.toml"]
+max_children = 2
+pytest_add_cli_args = ["-m", "not slow"]

@@ -1,0 +1,14 @@
+botocore
+botocore-stubs
+build
+coverage
+editables
+hatchling
+hypothesis
+jmespath
+mutmut ; sys_platform != "win32"
+mypy
+pip-audit
+pytest
+ruff
+types-jmespath

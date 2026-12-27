@@ -1,0 +1,25 @@
+name: Something is wrong
+description: A wrong answer, a crash, or a text that is unclear
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Command
+      description: The one AWS CLI command that shows it. Take out account numbers and names.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+      description: For a false alarm, a line of the real answer helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What "aws-cli-query-validator --version" prints (it names botocore too).
+    validations:
+      required: true
