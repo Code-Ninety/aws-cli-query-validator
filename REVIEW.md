@@ -31,7 +31,6 @@ Also: the mutation check could not pass (257 changes unnoticed). New exact tests
 - Quotations (`> `) and blocks named `text` in Markdown, YAML lists in brackets, `aws` inside a quoted text and in here-documents are not read and not counted. SPEC.md says so.
 - 2,000,000 characters made only of short, wrong, different queries take about 18 s. The time grows evenly.
 - Not run here: Linux, Windows, Python 3.11, 3.12, 3.14 and 3.15, CodeQL, gitleaks, actionlint, zizmor. CI runs them at the first push.
-- README.md holds only the name; the first page is the next step.
 
 ## Numbers
 
