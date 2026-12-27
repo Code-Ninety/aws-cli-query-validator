@@ -1,0 +1,6898 @@
+[
+ {
+  "suite": "basic",
+  "given": {
+   "foo": {
+    "bar": {
+     "baz": "correct"
+    }
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.bar",
+    "result": {
+     "baz": "correct"
+    }
+   },
+   {
+    "expression": "foo.bar.baz",
+    "result": "correct"
+   },
+   {
+    "expression": "foo\n.\nbar\n.baz",
+    "result": "correct"
+   },
+   {
+    "expression": "foo.bar.baz.bad",
+    "result": null
+   },
+   {
+    "expression": "foo.bar.bad",
+    "result": null
+   },
+   {
+    "expression": "bad.morebad.morebad",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "basic",
+  "given": {
+   "foo": {
+    "bar": [
+     "one",
+     "two",
+     "three"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo",
+    "result": {
+     "bar": [
+      "one",
+      "two",
+      "three"
+     ]
+    }
+   },
+   {
+    "expression": "foo.bar",
+    "result": [
+     "one",
+     "two",
+     "three"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "basic",
+  "given": [
+   "one",
+   "two",
+   "three"
+  ],
+  "cases": [
+   {
+    "expression": "one",
+    "result": null
+   },
+   {
+    "expression": "two",
+    "result": null
+   },
+   {
+    "expression": "three",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "basic",
+  "given": {
+   "foo": {
+    "1": [
+     "one",
+     "two",
+     "three"
+    ],
+    "-1": "bar"
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.\"1\"",
+    "result": [
+     "one",
+     "two",
+     "three"
+    ]
+   },
+   {
+    "expression": "foo.\"-1\"",
+    "result": "bar"
+   }
+  ]
+ },
+ {
+  "suite": "benchmarks",
+  "given": {
+   "long_name_for_a_field": true,
+   "a": {
+    "b": {
+     "c": {
+      "d": {
+       "e": {
+        "f": {
+         "g": {
+          "h": {
+           "i": {
+            "j": {
+             "k": {
+              "l": {
+               "m": {
+                "n": {
+                 "o": {
+                  "p": true
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "b": true,
+   "c": {
+    "d": true
+   }
+  },
+  "cases": [
+   {
+    "expression": "c.d",
+    "result": true,
+    "bench": "full"
+   }
+  ]
+ },
+ {
+  "suite": "benchmarks",
+  "given": {
+   "a": 0,
+   "b": 1,
+   "c": 2,
+   "d": 3,
+   "e": 4,
+   "f": 5,
+   "g": 6,
+   "h": 7,
+   "i": 8,
+   "j": 9,
+   "k": 10,
+   "l": 11,
+   "m": 12,
+   "n": 13,
+   "o": 14,
+   "p": 15,
+   "q": 16,
+   "r": 17,
+   "s": 18,
+   "t": 19,
+   "u": 20,
+   "v": 21,
+   "w": 22,
+   "x": 23,
+   "y": 24,
+   "z": 25
+  },
+  "cases": [
+   {
+    "expression": "a && b && c && d && e && f && g && h && i && j && k && l && m && n && o && p && q && r && s && t && u && v && w && x && y && z",
+    "result": 25,
+    "bench": "full"
+   },
+   {
+    "expression": "z || y || x || w || v || u || t || s || r || q || p || o || n || m || l || k || j || i || h || g || f || e || d || c || b || a",
+    "result": 25,
+    "bench": "full"
+   },
+   {
+    "expression": "sum([z, y, x, w, v, u, t, s, r, q, p, o, n, m, l, k, j, i, h, g, f, e, d, c, b, a])",
+    "result": 325,
+    "bench": "full"
+   },
+   {
+    "expression": "[z, y, x, w, v, u, t, s, r, q, p, o, n, m, l, k, j, i, h, g, f, e, d, c, b, a]",
+    "result": [
+     25,
+     24,
+     23,
+     22,
+     21,
+     20,
+     19,
+     18,
+     17,
+     16,
+     15,
+     14,
+     13,
+     12,
+     11,
+     10,
+     9,
+     8,
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ],
+    "bench": "full"
+   }
+  ]
+ },
+ {
+  "suite": "benchmarks",
+  "given": {},
+  "cases": [
+   {
+    "expression": "'abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz'",
+    "bench": "parse"
+   },
+   {
+    "expression": "a[*].b[*].c[*].d[*].e[*].f[*].g[*].h[*].i[*].j[*].k[*].l[*].m[*].n[*].o[*].p[*].q[*].r[*].s[*].t[*].u[*].v[*].w[*].x[*].y[*].z[*].a[*].b[*].c[*].d[*].e[*].f[*].g[*].h[*].i[*].j[*].k[*].l[*].m[*].n[*].o[*].p[*].q[*].r[*].s[*].t[*].u[*].v[*].w[*].x[*].y[*].z[*].a[*].b[*].c[*].d[*].e[*].f[*].g[*].h[*].i[*].j[*].k[*].l[*].m[*].n[*].o[*].p[*].q[*].r[*].s[*].t[*].u[*].v[*].w[*].x[*].y[*].z[*].a[*].b[*].c[*].d[*].e[*].f[*].g[*].h[*].i[*].j[*].k[*].l[*].m[*].n[*].o[*].p[*].q[*].r[*].s[*].t[*].u[*].v[*].w[*].x[*].y[*].z[*]",
+    "bench": "parse"
+   },
+   {
+    "expression": "foo[?bar > baz][?qux > baz]",
+    "bench": "parse"
+   }
+  ]
+ },
+ {
+  "suite": "boolean",
+  "given": {
+   "outer": {
+    "foo": "foo",
+    "bar": "bar",
+    "baz": "baz"
+   }
+  },
+  "cases": [
+   {
+    "expression": "outer.foo || outer.bar",
+    "result": "foo"
+   },
+   {
+    "expression": "outer.bar || outer.baz",
+    "result": "bar"
+   },
+   {
+    "expression": "outer.foo || outer.bad",
+    "result": "foo"
+   },
+   {
+    "expression": "outer.foo||outer.bad",
+    "result": "foo"
+   },
+   {
+    "expression": "outer.bad||outer.alsobad",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "boolean",
+  "given": {
+   "outer": {
+    "foo": "foo",
+    "bool": false,
+    "empty_list": [],
+    "empty_string": ""
+   }
+  },
+  "cases": [
+   {
+    "expression": "outer.nokey || outer.bool || outer.empty_list || outer.empty_string || outer.foo",
+    "result": "foo"
+   }
+  ]
+ },
+ {
+  "suite": "boolean",
+  "given": {
+   "True": true,
+   "False": false,
+   "Number": 5,
+   "EmptyList": [],
+   "Zero": 0,
+   "ZeroFloat": 0.0
+  },
+  "cases": [
+   {
+    "expression": "True && False",
+    "result": false
+   },
+   {
+    "expression": "False && True",
+    "result": false
+   },
+   {
+    "expression": "True && True",
+    "result": true
+   },
+   {
+    "expression": "True && Number",
+    "result": 5
+   },
+   {
+    "expression": "Number && True",
+    "result": true
+   },
+   {
+    "expression": "Number && False",
+    "result": false
+   },
+   {
+    "expression": "Number && EmptyList",
+    "result": []
+   },
+   {
+    "expression": "Number && True",
+    "result": true
+   },
+   {
+    "expression": "EmptyList && True",
+    "result": []
+   },
+   {
+    "expression": "EmptyList && False",
+    "result": []
+   },
+   {
+    "expression": "False || True",
+    "result": true
+   },
+   {
+    "expression": "False || False",
+    "result": false
+   },
+   {
+    "expression": "Number || EmptyList",
+    "result": 5
+   },
+   {
+    "expression": "Number || True && False",
+    "result": 5
+   },
+   {
+    "expression": "(Number || True) && False",
+    "result": false
+   },
+   {
+    "expression": "Number || (True && False)",
+    "result": 5
+   },
+   {
+    "expression": "!True",
+    "result": false
+   },
+   {
+    "expression": "!False",
+    "result": true
+   },
+   {
+    "expression": "!EmptyList",
+    "result": true
+   },
+   {
+    "expression": "True && !False",
+    "result": true
+   },
+   {
+    "expression": "True && !EmptyList",
+    "result": true
+   },
+   {
+    "expression": "!True && False",
+    "result": false
+   },
+   {
+    "expression": "!(True && False)",
+    "result": true
+   },
+   {
+    "expression": "!!Zero",
+    "result": true
+   },
+   {
+    "expression": "Zero || Number",
+    "result": 0
+   },
+   {
+    "expression": "ZeroFloat || Number",
+    "result": 0.0
+   }
+  ]
+ },
+ {
+  "suite": "boolean",
+  "given": {
+   "one": 1,
+   "two": 2,
+   "three": 3,
+   "emptylist": [],
+   "boolvalue": false
+  },
+  "cases": [
+   {
+    "expression": "one < two",
+    "result": true
+   },
+   {
+    "expression": "one <= two",
+    "result": true
+   },
+   {
+    "expression": "one == two",
+    "result": false
+   },
+   {
+    "expression": "one >= two",
+    "result": false
+   },
+   {
+    "expression": "emptylist < one",
+    "result": null
+   },
+   {
+    "expression": "emptylist < nullvalue",
+    "result": null
+   },
+   {
+    "expression": "emptylist < boolvalue",
+    "result": null
+   },
+   {
+    "expression": "one < two && three > one",
+    "result": true
+   },
+   {
+    "expression": "one < two || three > one",
+    "result": true
+   },
+   {
+    "expression": "one < two || three < one",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "current",
+  "given": {
+   "foo": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ],
+   "bar": {
+    "baz": "qux"
+   }
+  },
+  "cases": [
+   {
+    "expression": "@.bar",
+    "result": {
+     "baz": "qux"
+    }
+   },
+   {
+    "expression": "@.foo[0]",
+    "result": {
+     "name": "a"
+    }
+   }
+  ]
+ },
+ {
+  "suite": "escape",
+  "given": {
+   "foo.bar": "dot",
+   "foo bar": "space",
+   "foo\nbar": "newline",
+   "foo\"bar": "doublequote",
+   "c:\\\\windows\\path": "windows",
+   "/unix/path": "unix",
+   "\"\"\"": "threequotes",
+   "bar": {
+    "baz": "qux"
+   }
+  },
+  "cases": [
+   {
+    "expression": "\"foo.bar\"",
+    "result": "dot"
+   },
+   {
+    "expression": "\"foo\\\"bar\"",
+    "result": "doublequote"
+   },
+   {
+    "expression": "\"c:\\\\\\\\windows\\\\path\"",
+    "result": "windows"
+   },
+   {
+    "expression": "\"/unix/path\"",
+    "result": "unix"
+   },
+   {
+    "expression": "\"\\\"\\\"\\\"\"",
+    "result": "threequotes"
+   },
+   {
+    "expression": "\"bar\".\"baz\"",
+    "result": "qux"
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?name == 'a']",
+    "result": [
+     {
+      "name": "a"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    0,
+    1
+   ],
+   "bar": [
+    2,
+    3
+   ]
+  },
+  "cases": [
+   {
+    "expression": "*[?[0] == `0`]",
+    "result": [
+     [],
+     []
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "first": "foo",
+     "last": "bar"
+    },
+    {
+     "first": "foo",
+     "last": "foo"
+    },
+    {
+     "first": "foo",
+     "last": "baz"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?first == last]",
+    "result": [
+     {
+      "first": "foo",
+      "last": "foo"
+     }
+    ]
+   },
+   {
+    "expression": "foo[?first == last].first",
+    "result": [
+     "foo"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "age": 20
+    },
+    {
+     "age": 25
+    },
+    {
+     "age": 30
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?age > `25`]",
+    "result": [
+     {
+      "age": 30
+     }
+    ]
+   },
+   {
+    "expression": "foo[?age >= `25`]",
+    "result": [
+     {
+      "age": 25
+     },
+     {
+      "age": 30
+     }
+    ]
+   },
+   {
+    "expression": "foo[?age < `25`]",
+    "result": [
+     {
+      "age": 20
+     }
+    ]
+   },
+   {
+    "expression": "foo[?age < `20`]",
+    "result": []
+   },
+   {
+    "expression": "foo[?age == `20`]",
+    "result": [
+     {
+      "age": 20
+     }
+    ]
+   },
+   {
+    "expression": "foo[?age != `20`]",
+    "result": [
+     {
+      "age": 25
+     },
+     {
+      "age": 30
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "weight": 33.3
+    },
+    {
+     "weight": 44.4
+    },
+    {
+     "weight": 55.5
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?weight >= `44.4`]",
+    "result": [
+     {
+      "weight": 44.4
+     },
+     {
+      "weight": 55.5
+     }
+    ]
+   },
+   {
+    "expression": "foo[?weight > `55.5`]",
+    "result": []
+   },
+   {
+    "expression": "foo[?weight < `44.4`]",
+    "result": [
+     {
+      "weight": 33.3
+     }
+    ]
+   },
+   {
+    "expression": "foo[?weight == `33.3`]",
+    "result": [
+     {
+      "weight": 33.3
+     }
+    ]
+   },
+   {
+    "expression": "foo[?weight != `33.3`]",
+    "result": [
+     {
+      "weight": 44.4
+     },
+     {
+      "weight": 55.5
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "top": {
+      "name": "a"
+     }
+    },
+    {
+     "top": {
+      "name": "b"
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?top.name == 'a']",
+    "result": [
+     {
+      "top": {
+       "name": "a"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "top": {
+      "first": "foo",
+      "last": "bar"
+     }
+    },
+    {
+     "top": {
+      "first": "foo",
+      "last": "foo"
+     }
+    },
+    {
+     "top": {
+      "first": "foo",
+      "last": "baz"
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?top.first == top.last]",
+    "result": [
+     {
+      "top": {
+       "first": "foo",
+       "last": "foo"
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?top == `{\"first\": \"foo\", \"last\": \"bar\"}`]",
+    "result": [
+     {
+      "top": {
+       "first": "foo",
+       "last": "bar"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "key": true
+    },
+    {
+     "key": false
+    },
+    {
+     "key": 0
+    },
+    {
+     "key": 1
+    },
+    {
+     "key": [
+      0
+     ]
+    },
+    {
+     "key": {
+      "bar": [
+       0
+      ]
+     }
+    },
+    {
+     "key": null
+    },
+    {
+     "key": [
+      1
+     ]
+    },
+    {
+     "key": {
+      "a": 2
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?key == `true`]",
+    "result": [
+     {
+      "key": true
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key == `false`]",
+    "result": [
+     {
+      "key": false
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key == `0`]",
+    "result": [
+     {
+      "key": 0
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key == `[0]`]",
+    "result": [
+     {
+      "key": [
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key == `{\"bar\": [0]}`]",
+    "result": [
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key == `{\"a\":2}`]",
+    "result": [
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`0` == key]",
+    "result": [
+     {
+      "key": 0
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`[0]` == key]",
+    "result": [
+     {
+      "key": [
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`{\"a\":2}` == key]",
+    "result": [
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key != `true`]",
+    "result": [
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key != `0`]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key != `1`]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key != `null`]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key != `{\"a\":2}`]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`true` != key]",
+    "result": [
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`false` != key]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`1` != key]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`[1]` != key]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[?`{\"a\":2}` != key]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": {
+       "bar": [
+        0
+       ]
+      }
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "key": true
+    },
+    {
+     "key": false
+    },
+    {
+     "key": 0
+    },
+    {
+     "key": 0.0
+    },
+    {
+     "key": 1
+    },
+    {
+     "key": 1.0
+    },
+    {
+     "key": [
+      0
+     ]
+    },
+    {
+     "key": null
+    },
+    {
+     "key": [
+      1
+     ]
+    },
+    {
+     "key": []
+    },
+    {
+     "key": {}
+    },
+    {
+     "key": {
+      "a": 2
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?key]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 0.0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": 1.0
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[? !key]",
+    "result": [
+     {
+      "key": false
+     },
+     {
+      "key": null
+     },
+     {
+      "key": []
+     },
+     {
+      "key": {}
+     }
+    ]
+   },
+   {
+    "expression": "foo[? !!key]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 0.0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": 1.0
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   },
+   {
+    "expression": "foo[? `true`]",
+    "result": [
+     {
+      "key": true
+     },
+     {
+      "key": false
+     },
+     {
+      "key": 0
+     },
+     {
+      "key": 0.0
+     },
+     {
+      "key": 1
+     },
+     {
+      "key": 1.0
+     },
+     {
+      "key": [
+       0
+      ]
+     },
+     {
+      "key": null
+     },
+     {
+      "key": [
+       1
+      ]
+     },
+     {
+      "key": []
+     },
+     {
+      "key": {}
+     },
+     {
+      "key": {
+       "a": 2
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "reservations": [
+    {
+     "instances": [
+      {
+       "foo": 1,
+       "bar": 2
+      },
+      {
+       "foo": 1,
+       "bar": 3
+      },
+      {
+       "foo": 1,
+       "bar": 2
+      },
+      {
+       "foo": 2,
+       "bar": 1
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "reservations[*].instances[?bar==`1`]",
+    "result": [
+     [
+      {
+       "foo": 2,
+       "bar": 1
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "baz": "other",
+   "foo": [
+    {
+     "bar": 1
+    },
+    {
+     "bar": 2
+    },
+    {
+     "bar": 3
+    },
+    {
+     "bar": 4
+    },
+    {
+     "bar": 1,
+     "baz": 2
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?bar==`1`].bar[0]",
+    "result": []
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "a": 1,
+     "b": {
+      "c": "x"
+     }
+    },
+    {
+     "a": 1,
+     "b": {
+      "c": "y"
+     }
+    },
+    {
+     "a": 1,
+     "b": {
+      "c": "z"
+     }
+    },
+    {
+     "a": 2,
+     "b": {
+      "c": "z"
+     }
+    },
+    {
+     "a": 1,
+     "baz": 2
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?a==`1`].b.c",
+    "result": [
+     "x",
+     "y",
+     "z"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    },
+    {
+     "name": "c"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?name == 'a' || name == 'b']",
+    "result": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     }
+    ]
+   },
+   {
+    "expression": "foo[?name == 'a' || name == 'e']",
+    "result": [
+     {
+      "name": "a"
+     }
+    ]
+   },
+   {
+    "expression": "foo[?name == 'a' || name == 'b' || name == 'c']",
+    "result": [
+     {
+      "name": "a"
+     },
+     {
+      "name": "b"
+     },
+     {
+      "name": "c"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "a": 1,
+     "b": 2
+    },
+    {
+     "a": 1,
+     "b": 3
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?a == `1` && b == `2`]",
+    "result": [
+     {
+      "a": 1,
+      "b": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "a": 1,
+     "b": 2,
+     "c": 3
+    },
+    {
+     "a": 3,
+     "b": 4
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?b == `2` || a == `3` && b == `4`]",
+    "result": [
+     {
+      "a": 1,
+      "b": 2,
+      "c": 3
+     },
+     {
+      "a": 3,
+      "b": 4
+     }
+    ]
+   },
+   {
+    "expression": "foo[?a == `3` && b == `4` || b == `2`]",
+    "result": [
+     {
+      "a": 1,
+      "b": 2,
+      "c": 3
+     },
+     {
+      "a": 3,
+      "b": 4
+     }
+    ]
+   },
+   {
+    "expression": "foo[?(a == `3` && b == `4`) || b == `2`]",
+    "result": [
+     {
+      "a": 1,
+      "b": 2,
+      "c": 3
+     },
+     {
+      "a": 3,
+      "b": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "a": 1,
+     "b": 2,
+     "c": 3
+    },
+    {
+     "a": 3,
+     "b": 4
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?!(a == `1` || b ==`2`)]",
+    "result": [
+     {
+      "a": 3,
+      "b": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    {
+     "key": true
+    },
+    {
+     "key": false
+    },
+    {
+     "key": []
+    },
+    {
+     "key": {}
+    },
+    {
+     "key": [
+      0
+     ]
+    },
+    {
+     "key": {
+      "a": "b"
+     }
+    },
+    {
+     "key": 0
+    },
+    {
+     "key": 1
+    },
+    {
+     "key": null
+    },
+    {
+     "notkey": true
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?!key]",
+    "result": [
+     {
+      "key": false
+     },
+     {
+      "key": []
+     },
+     {
+      "key": {}
+     },
+     {
+      "key": null
+     },
+     {
+      "notkey": true
+     }
+    ]
+   },
+   {
+    "expression": "foo[?key == `null`]",
+    "result": [
+     {
+      "key": null
+     },
+     {
+      "notkey": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "filters",
+  "given": {
+   "foo": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[?@ < `5`]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "expression": "foo[?`5` > @]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "functions",
+  "given": {
+   "foo": -1,
+   "zero": 0,
+   "numbers": [
+    -1,
+    3,
+    4,
+    5
+   ],
+   "array": [
+    -1,
+    3,
+    4,
+    5,
+    "a",
+    "100"
+   ],
+   "strings": [
+    "a",
+    "b",
+    "c"
+   ],
+   "decimals": [
+    1.01,
+    1.2,
+    -1.5
+   ],
+   "str": "Str",
+   "false": false,
+   "empty_list": [],
+   "empty_hash": {},
+   "objects": {
+    "foo": "bar",
+    "bar": "baz"
+   },
+   "null_key": null
+  },
+  "cases": [
+   {
+    "expression": "abs(foo)",
+    "result": 1
+   },
+   {
+    "expression": "abs(foo)",
+    "result": 1
+   },
+   {
+    "expression": "abs(str)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "abs(`false`)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "abs(`-24`)",
+    "result": 24
+   },
+   {
+    "expression": "abs(`-24`)",
+    "result": 24
+   },
+   {
+    "expression": "abs(`1`, `2`)",
+    "error": "invalid-arity"
+   },
+   {
+    "expression": "abs()",
+    "error": "invalid-arity"
+   },
+   {
+    "expression": "avg(numbers)",
+    "result": 2.75
+   },
+   {
+    "expression": "avg(foo)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "avg(@)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "avg(empty_list)",
+    "result": null
+   },
+   {
+    "expression": "ceil(`1.2`)",
+    "result": 2
+   },
+   {
+    "expression": "ceil(decimals[1])",
+    "result": 2
+   },
+   {
+    "expression": "ceil(decimals[2])",
+    "result": -1
+   },
+   {
+    "expression": "ceil('string')",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "contains('abc', 'd')",
+    "result": false
+   },
+   {
+    "expression": "contains(`false`, 'd')",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "contains(decimals, `1.2`)",
+    "result": true
+   },
+   {
+    "expression": "contains(decimals, `false`)",
+    "result": false
+   },
+   {
+    "expression": "ends_with(str, 'r')",
+    "result": true
+   },
+   {
+    "expression": "ends_with(str, 'tr')",
+    "result": true
+   },
+   {
+    "expression": "ends_with(str, 'SStr')",
+    "result": false
+   },
+   {
+    "expression": "ends_with(str, 'foo')",
+    "result": false
+   },
+   {
+    "expression": "floor(`1.2`)",
+    "result": 1
+   },
+   {
+    "expression": "floor('string')",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "floor(decimals[0])",
+    "result": 1
+   },
+   {
+    "expression": "floor(foo)",
+    "result": -1
+   },
+   {
+    "expression": "floor(str)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "length('abc')",
+    "result": 3
+   },
+   {
+    "expression": "length('')",
+    "result": 0
+   },
+   {
+    "expression": "length(@)",
+    "result": 12
+   },
+   {
+    "expression": "length(str)",
+    "result": 3
+   },
+   {
+    "expression": "length(array)",
+    "result": 6
+   },
+   {
+    "expression": "length(objects)",
+    "result": 2
+   },
+   {
+    "expression": "length(`false`)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "length(foo)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "max(numbers)",
+    "result": 5
+   },
+   {
+    "expression": "max(decimals)",
+    "result": 1.2
+   },
+   {
+    "expression": "max(strings)",
+    "result": "c"
+   },
+   {
+    "expression": "max(abc)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "max(decimals)",
+    "result": 1.2
+   },
+   {
+    "expression": "merge(`{}`)",
+    "result": {}
+   },
+   {
+    "expression": "merge(`{}`, `{}`)",
+    "result": {}
+   },
+   {
+    "expression": "min(numbers)",
+    "result": -1
+   },
+   {
+    "expression": "min(abc)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "min(array)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "min(empty_list)",
+    "result": null
+   },
+   {
+    "expression": "min(strings)",
+    "result": "a"
+   },
+   {
+    "expression": "type('abc')",
+    "result": "string"
+   },
+   {
+    "expression": "type(`1.0`)",
+    "result": "number"
+   },
+   {
+    "expression": "type(`2`)",
+    "result": "number"
+   },
+   {
+    "expression": "type(`true`)",
+    "result": "boolean"
+   },
+   {
+    "expression": "type(`false`)",
+    "result": "boolean"
+   },
+   {
+    "expression": "type(`null`)",
+    "result": "null"
+   },
+   {
+    "expression": "type(`[0]`)",
+    "result": "array"
+   },
+   {
+    "expression": "type(@)",
+    "result": "object"
+   },
+   {
+    "expression": "sort(keys(objects))",
+    "result": [
+     "bar",
+     "foo"
+    ]
+   },
+   {
+    "expression": "keys(foo)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "keys(strings)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "keys(empty_hash)",
+    "result": []
+   },
+   {
+    "expression": "values(foo)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "join(', ', strings)",
+    "result": "a, b, c"
+   },
+   {
+    "expression": "join(', ', strings)",
+    "result": "a, b, c"
+   },
+   {
+    "expression": "join(',', `[\"a\", \"b\"]`)",
+    "result": "a,b"
+   },
+   {
+    "expression": "join(',', `[\"a\", 0]`)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "join(', ', str)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "join('|', strings)",
+    "result": "a|b|c"
+   },
+   {
+    "expression": "join(`2`, strings)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "join('|', decimals)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "join('|', decimals[].to_string(@))",
+    "result": "1.01|1.2|-1.5"
+   },
+   {
+    "expression": "reverse(numbers)",
+    "result": [
+     5,
+     4,
+     3,
+     -1
+    ]
+   },
+   {
+    "expression": "reverse(array)",
+    "result": [
+     "100",
+     "a",
+     5,
+     4,
+     3,
+     -1
+    ]
+   },
+   {
+    "expression": "starts_with(str, 'S')",
+    "result": true
+   },
+   {
+    "expression": "starts_with(str, 'St')",
+    "result": true
+   },
+   {
+    "expression": "starts_with(str, 'Str')",
+    "result": true
+   },
+   {
+    "expression": "starts_with(str, 'String')",
+    "result": false
+   },
+   {
+    "expression": "sum(decimals)",
+    "result": 0.71
+   },
+   {
+    "expression": "sum(array)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "sum(array[].to_number(@))",
+    "result": 111
+   },
+   {
+    "expression": "to_array('foo')",
+    "result": [
+     "foo"
+    ]
+   },
+   {
+    "expression": "to_array(`0`)",
+    "result": [
+     0
+    ]
+   },
+   {
+    "expression": "to_array(objects)",
+    "result": [
+     {
+      "foo": "bar",
+      "bar": "baz"
+     }
+    ]
+   },
+   {
+    "expression": "to_array(`[1, 2, 3]`)",
+    "result": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "expression": "to_array(false)",
+    "result": [
+     false
+    ]
+   },
+   {
+    "expression": "to_string(`1.2`)",
+    "result": "1.2"
+   },
+   {
+    "expression": "to_number('1.0')",
+    "result": 1.0
+   },
+   {
+    "expression": "to_number('1e21')",
+    "result": 1e+21
+   },
+   {
+    "expression": "to_number('4')",
+    "result": 4
+   },
+   {
+    "expression": "to_number('notanumber')",
+    "result": null
+   },
+   {
+    "expression": "to_number(`false`)",
+    "result": null
+   },
+   {
+    "expression": "\"to_string\"(`1.0`)",
+    "error": "syntax"
+   },
+   {
+    "expression": "sort(numbers)",
+    "result": [
+     -1,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "expression": "sort(strings)",
+    "result": [
+     "a",
+     "b",
+     "c"
+    ]
+   },
+   {
+    "expression": "sort(decimals)",
+    "result": [
+     -1.5,
+     1.01,
+     1.2
+    ]
+   },
+   {
+    "expression": "sort(abc)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "sort(empty_list)",
+    "result": []
+   },
+   {
+    "expression": "not_null(unknown_key, str)",
+    "result": "Str"
+   },
+   {
+    "expression": "not_null(unknown_key, foo.bar, empty_list, str)",
+    "result": []
+   },
+   {
+    "expression": "not_null(unknown_key, null_key, empty_list, str)",
+    "result": []
+   },
+   {
+    "expression": "not_null(all, expressions, are_null)",
+    "result": null
+   },
+   {
+    "expression": "not_null()",
+    "error": "invalid-arity"
+   },
+   {
+    "expression": "numbers[].to_string(@)",
+    "result": [
+     "-1",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   {
+    "expression": "array[].to_number(@)",
+    "result": [
+     -1,
+     3,
+     4,
+     5,
+     100
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "functions",
+  "given": {
+   "people": [
+    {
+     "age": 20,
+     "age_str": "20",
+     "bool": true,
+     "name": "a",
+     "extra": "foo"
+    },
+    {
+     "age": 40,
+     "age_str": "40",
+     "bool": false,
+     "name": "b",
+     "extra": "bar"
+    },
+    {
+     "age": 30,
+     "age_str": "30",
+     "bool": true,
+     "name": "c"
+    },
+    {
+     "age": 50,
+     "age_str": "50",
+     "bool": false,
+     "name": "d"
+    },
+    {
+     "age": 10,
+     "age_str": "10",
+     "bool": true,
+     "name": 3
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "sort_by(people, &age)",
+    "result": [
+     {
+      "age": 10,
+      "age_str": "10",
+      "bool": true,
+      "name": 3
+     },
+     {
+      "age": 20,
+      "age_str": "20",
+      "bool": true,
+      "name": "a",
+      "extra": "foo"
+     },
+     {
+      "age": 30,
+      "age_str": "30",
+      "bool": true,
+      "name": "c"
+     },
+     {
+      "age": 40,
+      "age_str": "40",
+      "bool": false,
+      "name": "b",
+      "extra": "bar"
+     },
+     {
+      "age": 50,
+      "age_str": "50",
+      "bool": false,
+      "name": "d"
+     }
+    ]
+   },
+   {
+    "expression": "sort_by(people, &to_number(age_str))",
+    "result": [
+     {
+      "age": 10,
+      "age_str": "10",
+      "bool": true,
+      "name": 3
+     },
+     {
+      "age": 20,
+      "age_str": "20",
+      "bool": true,
+      "name": "a",
+      "extra": "foo"
+     },
+     {
+      "age": 30,
+      "age_str": "30",
+      "bool": true,
+      "name": "c"
+     },
+     {
+      "age": 40,
+      "age_str": "40",
+      "bool": false,
+      "name": "b",
+      "extra": "bar"
+     },
+     {
+      "age": 50,
+      "age_str": "50",
+      "bool": false,
+      "name": "d"
+     }
+    ]
+   },
+   {
+    "expression": "sort_by(people, &age)[].name",
+    "result": [
+     3,
+     "a",
+     "c",
+     "b",
+     "d"
+    ]
+   },
+   {
+    "expression": "sort_by(people, &extra)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "sort_by(people, &bool)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "sort_by(people, &name)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "sort_by(people, &age)[].extra",
+    "result": [
+     "foo",
+     "bar"
+    ]
+   },
+   {
+    "expression": "sort_by(`[]`, &age)",
+    "result": []
+   },
+   {
+    "expression": "max_by(people, &age)",
+    "result": {
+     "age": 50,
+     "age_str": "50",
+     "bool": false,
+     "name": "d"
+    }
+   },
+   {
+    "expression": "max_by(people, &age_str)",
+    "result": {
+     "age": 50,
+     "age_str": "50",
+     "bool": false,
+     "name": "d"
+    }
+   },
+   {
+    "expression": "max_by(people, &bool)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "max_by(people, &extra)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "max_by(`[]`, &age)",
+    "result": null
+   },
+   {
+    "expression": "min_by(people, &age)",
+    "result": {
+     "age": 10,
+     "age_str": "10",
+     "bool": true,
+     "name": 3
+    }
+   },
+   {
+    "expression": "min_by(people, &age_str)",
+    "result": {
+     "age": 10,
+     "age_str": "10",
+     "bool": true,
+     "name": 3
+    }
+   },
+   {
+    "expression": "min_by(people, &bool)",
+    "error": "invalid-type"
+   },
+   {
+    "expression": "min_by(people, &extra)",
+    "error": "invalid-type"
+   }
+  ]
+ },
+ {
+  "suite": "functions",
+  "given": {
+   "people": [
+    {
+     "a": 10,
+     "b": 1,
+     "c": "z"
+    },
+    {
+     "a": 10,
+     "b": 2,
+     "c": null
+    },
+    {
+     "a": 10,
+     "b": 3
+    },
+    {
+     "a": 10,
+     "b": 4,
+     "c": "z"
+    },
+    {
+     "a": 10,
+     "b": 5,
+     "c": null
+    },
+    {
+     "a": 10,
+     "b": 6
+    },
+    {
+     "a": 10,
+     "b": 7,
+     "c": "z"
+    },
+    {
+     "a": 10,
+     "b": 8,
+     "c": null
+    },
+    {
+     "a": 10,
+     "b": 9
+    }
+   ],
+   "empty": []
+  },
+  "cases": [
+   {
+    "expression": "map(&a, people)",
+    "result": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ]
+   },
+   {
+    "expression": "map(&c, people)",
+    "result": [
+     "z",
+     null,
+     null,
+     "z",
+     null,
+     null,
+     "z",
+     null,
+     null
+    ]
+   },
+   {
+    "expression": "map(&a, badkey)",
+    "error": "invalid-type"
+   }
+  ]
+ },
+ {
+  "suite": "functions",
+  "given": {
+   "array": [
+    {
+     "foo": {
+      "bar": "yes1"
+     }
+    },
+    {
+     "foo": {
+      "bar": "yes2"
+     }
+    },
+    {
+     "foo1": {
+      "bar": "no"
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "map(&foo.bar, array)",
+    "result": [
+     "yes1",
+     "yes2",
+     null
+    ]
+   },
+   {
+    "expression": "map(&foo1.bar, array)",
+    "result": [
+     null,
+     null,
+     "no"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "functions",
+  "given": {
+   "array": [
+    [
+     1,
+     2,
+     3,
+     [
+      4
+     ]
+    ],
+    [
+     5,
+     6,
+     7,
+     [
+      8,
+      9
+     ]
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "expression": "map(&[], array)",
+    "result": [
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "!\r": true
+  },
+  "cases": [
+   {
+    "expression": "\"!\\r\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\tF\ucebb": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\tF\\uCebb\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   " \t": true
+  },
+  "cases": [
+   {
+    "expression": "\" \\t\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\t": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\t\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_X": true
+  },
+  "cases": [
+   {
+    "expression": "_X",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\t4\ud9da\udd15": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\t4\\ud9da\\udd15\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\f": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\f\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "E4": true
+  },
+  "cases": [
+   {
+    "expression": "\"E4\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "!": true
+  },
+  "cases": [
+   {
+    "expression": "\"!\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "tM": true
+  },
+  "cases": [
+   {
+    "expression": "tM",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   " [": true
+  },
+  "cases": [
+   {
+    "expression": "\" [\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "R!": true
+  },
+  "cases": [
+   {
+    "expression": "\"R!\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "tL7": true
+  },
+  "cases": [
+   {
+    "expression": "tL7",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\ubbce\ufafb": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\ubBcE\\ufAfB\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "9": true
+  },
+  "cases": [
+   {
+    "expression": "\"9\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "r": true
+  },
+  "cases": [
+   {
+    "expression": "\"r\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "Q": true
+  },
+  "cases": [
+   {
+    "expression": "Q",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_Q__7GL8": true
+  },
+  "cases": [
+   {
+    "expression": "_Q__7GL8",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "RR9_": true
+  },
+  "cases": [
+   {
+    "expression": "RR9_",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "r7": true
+  },
+  "cases": [
+   {
+    "expression": "r7",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "O_": true
+  },
+  "cases": [
+   {
+    "expression": "O_",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_r_8": true
+  },
+  "cases": [
+   {
+    "expression": "_r_8",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_j": true
+  },
+  "cases": [
+   {
+    "expression": "_j",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   ":": true
+  },
+  "cases": [
+   {
+    "expression": "\":\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\n": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\n\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\\\u4fdc": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\\\\\u4FDc\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "Mg": true
+  },
+  "cases": [
+   {
+    "expression": "Mg",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\"!/": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\\"!\\/\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\"": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\\"\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "Kl": true
+  },
+  "cases": [
+   {
+    "expression": "Kl",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\b\b": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\b\\b\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   ">": true
+  },
+  "cases": [
+   {
+    "expression": "\">\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "hvu": true
+  },
+  "cases": [
+   {
+    "expression": "hvu",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "; !": true
+  },
+  "cases": [
+   {
+    "expression": "\"; !\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "hU": true
+  },
+  "cases": [
+   {
+    "expression": "hU",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "!I\n/": true
+  },
+  "cases": [
+   {
+    "expression": "\"!I\\n\\/\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "U)\t": true
+  },
+  "cases": [
+   {
+    "expression": "\"U)\\t\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "fa0_9": true
+  },
+  "cases": [
+   {
+    "expression": "fa0_9",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "/": true
+  },
+  "cases": [
+   {
+    "expression": "\"/\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "<": true
+  },
+  "cases": [
+   {
+    "expression": "\"<\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\t": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\t\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\t&\\\r": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\t&\\\\\\r\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "#": true
+  },
+  "cases": [
+   {
+    "expression": "\"#\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "B__": true
+  },
+  "cases": [
+   {
+    "expression": "B__",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\nS \n": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\nS \\n\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "Bp": true
+  },
+  "cases": [
+   {
+    "expression": "Bp",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   ",\t;": true
+  },
+  "cases": [
+   {
+    "expression": "\",\\t;\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "/+\t\n\b!Z": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\/+\\t\\n\\b!Z\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\udadd\udfc7\\ueFAc": true
+  },
+  "cases": [
+   {
+    "expression": "\"\udadd\udfc7\\\\ueFAc\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   ":\f": true
+  },
+  "cases": [
+   {
+    "expression": "\":\\f\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "/": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\/\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_BW_6Hg_Gl": true
+  },
+  "cases": [
+   {
+    "expression": "_BW_6Hg_Gl",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\udbcf\udc02": true
+  },
+  "cases": [
+   {
+    "expression": "\"\udbcf\udc02\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "zs1DC": true
+  },
+  "cases": [
+   {
+    "expression": "zs1DC",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_0": true
+  },
+  "cases": [
+   {
+    "expression": "_0",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\b+": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\b+\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\"": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\\"\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "D7": true
+  },
+  "cases": [
+   {
+    "expression": "D7",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "I_": true
+  },
+  "cases": [
+   {
+    "expression": "I_",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "BQ": true
+  },
+  "cases": [
+   {
+    "expression": "BQ",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\tX$\uabbb": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\tX$\\uABBb\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "Z9": true
+  },
+  "cases": [
+   {
+    "expression": "Z9",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\b%\"\uda38\udd0f": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\b%\\\"\uda38\udd0f\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "!,": true
+  },
+  "cases": [
+   {
+    "expression": "\"!,\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "Hh": true
+  },
+  "cases": [
+   {
+    "expression": "Hh",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "M_k": true
+  },
+  "cases": [
+   {
+    "expression": "M_k",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "!\b\n\udb06\ude52\"\"": true
+  },
+  "cases": [
+   {
+    "expression": "\"!\\b\\n\udb06\ude52\\\"\\\"\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "6": true
+  },
+  "cases": [
+   {
+    "expression": "\"6\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_7": true
+  },
+  "cases": [
+   {
+    "expression": "_7",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "5": true
+  },
+  "cases": [
+   {
+    "expression": "\"5\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "sU": true
+  },
+  "cases": [
+   {
+    "expression": "sU",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "VH2&H\\/": true
+  },
+  "cases": [
+   {
+    "expression": "\"VH2&H\\\\\\/\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_C": true
+  },
+  "cases": [
+   {
+    "expression": "_C",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "_": true
+  },
+  "cases": [
+   {
+    "expression": "_",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "identifiers",
+  "given": {
+   "\ud834\udd1e": true
+  },
+  "cases": [
+   {
+    "expression": "\"\\uD834\\uDD1E\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "foo": {
+    "bar": [
+     "zero",
+     "one",
+     "two"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.bar[0]",
+    "result": "zero"
+   },
+   {
+    "expression": "foo.bar[3]",
+    "result": null
+   },
+   {
+    "expression": "foo.bar[-1]",
+    "result": "two"
+   },
+   {
+    "expression": "foo.bar[-3]",
+    "result": "zero"
+   },
+   {
+    "expression": "foo.bar[-4]",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "foo": [
+    {
+     "bar": "one"
+    },
+    {
+     "bar": "two"
+    },
+    {
+     "bar": "three"
+    },
+    {
+     "notbar": "four"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[1].bar",
+    "result": "two"
+   },
+   {
+    "expression": "foo[2].bar",
+    "result": "three"
+   },
+   {
+    "expression": "foo[3].notbar",
+    "result": "four"
+   },
+   {
+    "expression": "foo[3].bar",
+    "result": null
+   },
+   {
+    "expression": "foo[0]",
+    "result": {
+     "bar": "one"
+    }
+   },
+   {
+    "expression": "foo[2]",
+    "result": {
+     "bar": "three"
+    }
+   },
+   {
+    "expression": "foo[3]",
+    "result": {
+     "notbar": "four"
+    }
+   },
+   {
+    "expression": "foo[4]",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": [
+   "one",
+   "two",
+   "three"
+  ],
+  "cases": [
+   {
+    "expression": "[2]",
+    "result": "three"
+   },
+   {
+    "expression": "[-1]",
+    "result": "three"
+   },
+   {
+    "expression": "[-3]",
+    "result": "one"
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "reservations": [
+    {
+     "instances": [
+      {
+       "foo": 1
+      },
+      {
+       "foo": 2
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "reservations[].instances[].foo",
+    "result": [
+     1,
+     2
+    ]
+   },
+   {
+    "expression": "reservations[].notinstances[].foo",
+    "result": []
+   },
+   {
+    "expression": "reservations[].notinstances[].foo",
+    "result": []
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "reservations": [
+    {
+     "instances": [
+      {
+       "foo": [
+        {
+         "bar": 1
+        },
+        {
+         "bar": 2
+        },
+        {
+         "notbar": 3
+        },
+        {
+         "bar": 4
+        }
+       ]
+      },
+      {
+       "foo": [
+        {
+         "bar": 5
+        },
+        {
+         "bar": 6
+        },
+        {
+         "notbar": [
+          7
+         ]
+        },
+        {
+         "bar": 8
+        }
+       ]
+      },
+      {
+       "foo": "bar"
+      },
+      {
+       "notfoo": [
+        {
+         "bar": 20
+        },
+        {
+         "bar": 21
+        },
+        {
+         "notbar": [
+          7
+         ]
+        },
+        {
+         "bar": 22
+        }
+       ]
+      },
+      {
+       "bar": [
+        {
+         "baz": [
+          1
+         ]
+        },
+        {
+         "baz": [
+          2
+         ]
+        },
+        {
+         "baz": [
+          3
+         ]
+        },
+        {
+         "baz": [
+          4
+         ]
+        }
+       ]
+      },
+      {
+       "baz": [
+        {
+         "baz": [
+          1,
+          2
+         ]
+        },
+        {
+         "baz": []
+        },
+        {
+         "baz": []
+        },
+        {
+         "baz": [
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      {
+       "qux": [
+        {
+         "baz": []
+        },
+        {
+         "baz": [
+          1,
+          2,
+          3
+         ]
+        },
+        {
+         "baz": [
+          4
+         ]
+        },
+        {
+         "baz": []
+        }
+       ]
+      }
+     ],
+     "otherkey": {
+      "foo": [
+       {
+        "bar": 1
+       },
+       {
+        "bar": 2
+       },
+       {
+        "notbar": 3
+       },
+       {
+        "bar": 4
+       }
+      ]
+     }
+    },
+    {
+     "instances": [
+      {
+       "a": [
+        {
+         "bar": 1
+        },
+        {
+         "bar": 2
+        },
+        {
+         "notbar": 3
+        },
+        {
+         "bar": 4
+        }
+       ]
+      },
+      {
+       "b": [
+        {
+         "bar": 5
+        },
+        {
+         "bar": 6
+        },
+        {
+         "notbar": [
+          7
+         ]
+        },
+        {
+         "bar": 8
+        }
+       ]
+      },
+      {
+       "c": "bar"
+      },
+      {
+       "notfoo": [
+        {
+         "bar": 23
+        },
+        {
+         "bar": 24
+        },
+        {
+         "notbar": [
+          7
+         ]
+        },
+        {
+         "bar": 25
+        }
+       ]
+      },
+      {
+       "qux": [
+        {
+         "baz": []
+        },
+        {
+         "baz": [
+          1,
+          2,
+          3
+         ]
+        },
+        {
+         "baz": [
+          4
+         ]
+        },
+        {
+         "baz": []
+        }
+       ]
+      }
+     ],
+     "otherkey": {
+      "foo": [
+       {
+        "bar": 1
+       },
+       {
+        "bar": 2
+       },
+       {
+        "notbar": 3
+       },
+       {
+        "bar": 4
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "reservations[].instances[].foo[].bar",
+    "result": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   {
+    "expression": "reservations[].instances[].foo[].baz",
+    "result": []
+   },
+   {
+    "expression": "reservations[].notinstances[].foo",
+    "result": []
+   },
+   {
+    "expression": "reservations[].instances[].bar[].baz",
+    "result": [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   },
+   {
+    "expression": "reservations[].instances[].baz[].baz",
+    "result": [
+     [
+      1,
+      2
+     ],
+     [],
+     [],
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "expression": "reservations[].instances[].qux[].baz[]",
+    "result": [
+     1,
+     2,
+     3,
+     4,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "foo": [
+    [
+     [
+      "one",
+      "two"
+     ],
+     [
+      "three",
+      "four"
+     ]
+    ],
+    [
+     [
+      "five",
+      "six"
+     ],
+     [
+      "seven",
+      "eight"
+     ]
+    ],
+    [
+     [
+      "nine"
+     ],
+     [
+      "ten"
+     ]
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[]",
+    "result": [
+     [
+      "one",
+      "two"
+     ],
+     [
+      "three",
+      "four"
+     ],
+     [
+      "five",
+      "six"
+     ],
+     [
+      "seven",
+      "eight"
+     ],
+     [
+      "nine"
+     ],
+     [
+      "ten"
+     ]
+    ]
+   },
+   {
+    "expression": "foo[][0][0]",
+    "result": []
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "foo": [
+    {
+     "bar": [
+      {
+       "qux": 2,
+       "baz": 1
+      },
+      {
+       "qux": 4,
+       "baz": 3
+      }
+     ]
+    },
+    {
+     "bar": [
+      {
+       "qux": 6,
+       "baz": 5
+      },
+      {
+       "qux": 8,
+       "baz": 7
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo",
+    "result": [
+     {
+      "bar": [
+       {
+        "qux": 2,
+        "baz": 1
+       },
+       {
+        "qux": 4,
+        "baz": 3
+       }
+      ]
+     },
+     {
+      "bar": [
+       {
+        "qux": 6,
+        "baz": 5
+       },
+       {
+        "qux": 8,
+        "baz": 7
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[]",
+    "result": [
+     {
+      "bar": [
+       {
+        "qux": 2,
+        "baz": 1
+       },
+       {
+        "qux": 4,
+        "baz": 3
+       }
+      ]
+     },
+     {
+      "bar": [
+       {
+        "qux": 6,
+        "baz": 5
+       },
+       {
+        "qux": 8,
+        "baz": 7
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[].bar",
+    "result": [
+     [
+      {
+       "qux": 2,
+       "baz": 1
+      },
+      {
+       "qux": 4,
+       "baz": 3
+      }
+     ],
+     [
+      {
+       "qux": 6,
+       "baz": 5
+      },
+      {
+       "qux": 8,
+       "baz": 7
+      }
+     ]
+    ]
+   },
+   {
+    "expression": "foo[].bar[]",
+    "result": [
+     {
+      "qux": 2,
+      "baz": 1
+     },
+     {
+      "qux": 4,
+      "baz": 3
+     },
+     {
+      "qux": 6,
+      "baz": 5
+     },
+     {
+      "qux": 8,
+      "baz": 7
+     }
+    ]
+   },
+   {
+    "expression": "foo[].bar[].baz",
+    "result": [
+     1,
+     3,
+     5,
+     7
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "indices",
+  "given": {
+   "string": "string",
+   "hash": {
+    "foo": "bar",
+    "bar": "baz"
+   },
+   "number": 23,
+   "nullvalue": null
+  },
+  "cases": [
+   {
+    "expression": "hash[]",
+    "result": null
+   },
+   {
+    "expression": "number[]",
+    "result": null
+   },
+   {
+    "expression": "nullvalue[]",
+    "result": null
+   },
+   {
+    "expression": "string[].foo",
+    "result": null
+   },
+   {
+    "expression": "hash[].foo",
+    "result": null
+   },
+   {
+    "expression": "number[].foo",
+    "result": null
+   },
+   {
+    "expression": "nullvalue[].foo",
+    "result": null
+   },
+   {
+    "expression": "nullvalue[].foo[].bar",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "literal",
+  "given": {
+   "foo": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ],
+   "bar": {
+    "baz": "qux"
+   }
+  },
+  "cases": [
+   {
+    "expression": "`\"foo\"`",
+    "result": "foo"
+   },
+   {
+    "expression": "`\"\\u03a6\"`",
+    "result": "\u03a6"
+   },
+   {
+    "expression": "`{\"a\": \"b\"}`",
+    "result": {
+     "a": "b"
+    }
+   },
+   {
+    "expression": "`true`",
+    "result": true
+   },
+   {
+    "expression": "`null`",
+    "result": null
+   },
+   {
+    "expression": "`0`",
+    "result": 0
+   },
+   {
+    "expression": "`1`",
+    "result": 1
+   },
+   {
+    "expression": "`2`",
+    "result": 2
+   },
+   {
+    "expression": "`3`",
+    "result": 3
+   },
+   {
+    "expression": "`4`",
+    "result": 4
+   },
+   {
+    "expression": "`5`",
+    "result": 5
+   },
+   {
+    "expression": "`8`",
+    "result": 8
+   },
+   {
+    "expression": "`9`",
+    "result": 9
+   },
+   {
+    "expression": "`\"foo\\`bar\"`",
+    "result": "foo`bar"
+   },
+   {
+    "expression": "`\"foo\\\"bar\"`",
+    "result": "foo\"bar"
+   },
+   {
+    "expression": "`\"\\\\\"`.{a:`\"b\"`}",
+    "result": {
+     "a": "b"
+    }
+   },
+   {
+    "expression": "`{\"a\": \"b\"}`.a",
+    "result": "b"
+   },
+   {
+    "expression": "`{\"a\": {\"b\": \"c\"}}`.a.b",
+    "result": "c"
+   },
+   {
+    "expression": "`[0, 1, 2]`[1]",
+    "result": 1
+   }
+  ]
+ },
+ {
+  "suite": "literal",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "`  {\"foo\": true}`",
+    "result": {
+     "foo": true
+    }
+   }
+  ]
+ },
+ {
+  "suite": "literal",
+  "given": {},
+  "cases": [
+   {
+    "expression": "'foo'",
+    "result": "foo"
+   },
+   {
+    "expression": "'  foo  '",
+    "result": "  foo  "
+   },
+   {
+    "expression": "'0'",
+    "result": "0"
+   },
+   {
+    "expression": "'newline\n'",
+    "result": "newline\n"
+   },
+   {
+    "expression": "'\n'",
+    "result": "\n"
+   },
+   {
+    "expression": "'\u2713'",
+    "result": "\u2713"
+   },
+   {
+    "expression": "'  [foo]  '",
+    "result": "  [foo]  "
+   },
+   {
+    "expression": "'[foo]'",
+    "result": "[foo]"
+   },
+   {
+    "expression": "'foo\\'bar'",
+    "result": "foo'bar"
+   },
+   {
+    "expression": "'\\\\'",
+    "result": "\\\\"
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "bar": "bar",
+    "baz": "baz",
+    "qux": "qux",
+    "nested": {
+     "one": {
+      "a": "first",
+      "b": "second",
+      "c": "third"
+     },
+     "two": {
+      "a": "first",
+      "b": "second",
+      "c": "third"
+     },
+     "three": {
+      "a": "first",
+      "b": "second",
+      "c": {
+       "inner": "third"
+      }
+     }
+    }
+   },
+   "bar": 1,
+   "baz": 2,
+   "qux\"": 3
+  },
+  "cases": [
+   {
+    "expression": "foo.{bar: bar}",
+    "result": {
+     "bar": "bar"
+    }
+   },
+   {
+    "expression": "foo.{\"foo.bar\": bar}",
+    "result": {
+     "foo.bar": "bar"
+    }
+   },
+   {
+    "expression": "foo.{bar: bar, baz: baz}",
+    "result": {
+     "bar": "bar",
+     "baz": "baz"
+    }
+   },
+   {
+    "expression": "foo.{noexist: noexist, alsonoexist: alsonoexist}",
+    "result": {
+     "noexist": null,
+     "alsonoexist": null
+    }
+   },
+   {
+    "expression": "foo.badkey.{nokey: nokey, alsonokey: alsonokey}",
+    "result": null
+   },
+   {
+    "expression": "foo.nested.*.{a: a,b: b}",
+    "result": [
+     {
+      "a": "first",
+      "b": "second"
+     },
+     {
+      "a": "first",
+      "b": "second"
+     },
+     {
+      "a": "first",
+      "b": "second"
+     }
+    ]
+   },
+   {
+    "expression": "foo.nested.three.{a: a, cinner: c.inner}",
+    "result": {
+     "a": "first",
+     "cinner": "third"
+    }
+   },
+   {
+    "expression": "{bar: bar, baz: baz}",
+    "result": {
+     "bar": 1,
+     "baz": 2
+    }
+   },
+   {
+    "expression": "{bar: bar}",
+    "result": {
+     "bar": 1
+    }
+   },
+   {
+    "expression": "foo.[bar]",
+    "result": [
+     "bar"
+    ]
+   },
+   {
+    "expression": "foo.[bar,baz]",
+    "result": [
+     "bar",
+     "baz"
+    ]
+   },
+   {
+    "expression": "foo.[bar,qux]",
+    "result": [
+     "bar",
+     "qux"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "bar": 1,
+    "baz": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.{bar:bar,baz:baz}",
+    "result": {
+     "bar": 1,
+     "baz": [
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   {
+    "expression": "foo.[bar,baz[0]]",
+    "result": [
+     1,
+     2
+    ]
+   },
+   {
+    "expression": "foo.[bar,baz[2]]",
+    "result": [
+     1,
+     4
+    ]
+   },
+   {
+    "expression": "foo.[bar,baz[3]]",
+    "result": [
+     1,
+     null
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "bar": 1,
+    "baz": 2
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.{bar: bar, baz: baz}",
+    "result": {
+     "bar": 1,
+     "baz": 2
+    }
+   },
+   {
+    "expression": "foo.[bar,baz]",
+    "result": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "bar": {
+     "baz": [
+      {
+       "common": "first",
+       "one": 1
+      },
+      {
+       "common": "second",
+       "two": 2
+      }
+     ]
+    },
+    "ignoreme": 1,
+    "includeme": true
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.{bar: bar.baz[1],includeme: includeme}",
+    "result": {
+     "bar": {
+      "common": "second",
+      "two": 2
+     },
+     "includeme": true
+    }
+   },
+   {
+    "expression": "foo.{\"bar.baz.two\": bar.baz[1].two, includeme: includeme}",
+    "result": {
+     "bar.baz.two": 2,
+     "includeme": true
+    }
+   },
+   {
+    "expression": "foo.[includeme, bar.baz[*].common]",
+    "result": [
+     true,
+     [
+      "first",
+      "second"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "reservations": [
+    {
+     "instances": [
+      {
+       "id": "id1",
+       "name": "first"
+      },
+      {
+       "id": "id2",
+       "name": "second"
+      }
+     ]
+    },
+    {
+     "instances": [
+      {
+       "id": "id3",
+       "name": "third"
+      },
+      {
+       "id": "id4",
+       "name": "fourth"
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "reservations[*].instances[*].{id: id, name: name}",
+    "result": [
+     [
+      {
+       "id": "id1",
+       "name": "first"
+      },
+      {
+       "id": "id2",
+       "name": "second"
+      }
+     ],
+     [
+      {
+       "id": "id3",
+       "name": "third"
+      },
+      {
+       "id": "id4",
+       "name": "fourth"
+      }
+     ]
+    ]
+   },
+   {
+    "expression": "reservations[].instances[].{id: id, name: name}",
+    "result": [
+     {
+      "id": "id1",
+      "name": "first"
+     },
+     {
+      "id": "id2",
+      "name": "second"
+     },
+     {
+      "id": "id3",
+      "name": "third"
+     },
+     {
+      "id": "id4",
+      "name": "fourth"
+     }
+    ]
+   },
+   {
+    "expression": "reservations[].instances[].[id, name]",
+    "result": [
+     [
+      "id1",
+      "first"
+     ],
+     [
+      "id2",
+      "second"
+     ],
+     [
+      "id3",
+      "third"
+     ],
+     [
+      "id4",
+      "fourth"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": [
+    {
+     "bar": [
+      {
+       "qux": 2,
+       "baz": 1
+      },
+      {
+       "qux": 4,
+       "baz": 3
+      }
+     ]
+    },
+    {
+     "bar": [
+      {
+       "qux": 6,
+       "baz": 5
+      },
+      {
+       "qux": 8,
+       "baz": 7
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo",
+    "result": [
+     {
+      "bar": [
+       {
+        "qux": 2,
+        "baz": 1
+       },
+       {
+        "qux": 4,
+        "baz": 3
+       }
+      ]
+     },
+     {
+      "bar": [
+       {
+        "qux": 6,
+        "baz": 5
+       },
+       {
+        "qux": 8,
+        "baz": 7
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[]",
+    "result": [
+     {
+      "bar": [
+       {
+        "qux": 2,
+        "baz": 1
+       },
+       {
+        "qux": 4,
+        "baz": 3
+       }
+      ]
+     },
+     {
+      "bar": [
+       {
+        "qux": 6,
+        "baz": 5
+       },
+       {
+        "qux": 8,
+        "baz": 7
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "expression": "foo[].bar[]",
+    "result": [
+     {
+      "qux": 2,
+      "baz": 1
+     },
+     {
+      "qux": 4,
+      "baz": 3
+     },
+     {
+      "qux": 6,
+      "baz": 5
+     },
+     {
+      "qux": 8,
+      "baz": 7
+     }
+    ]
+   },
+   {
+    "expression": "foo[].bar[].[baz]",
+    "result": [
+     [
+      1
+     ],
+     [
+      3
+     ],
+     [
+      5
+     ],
+     [
+      7
+     ]
+    ]
+   },
+   {
+    "expression": "foo[].bar[].[baz, qux][]",
+    "result": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "baz": [
+     {
+      "bar": "abc"
+     },
+     {
+      "bar": "def"
+     }
+    ],
+    "qux": [
+     "zero"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.[baz[*].bar, qux[0]]",
+    "result": [
+     [
+      "abc",
+      "def"
+     ],
+     "zero"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "baz": [
+     {
+      "bar": "a",
+      "bam": "b",
+      "boo": "c"
+     },
+     {
+      "bar": "d",
+      "bam": "e",
+      "boo": "f"
+     }
+    ],
+    "qux": [
+     "zero"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.[baz[*].[bar, boo], qux[0]]",
+    "result": [
+     [
+      [
+       "a",
+       "c"
+      ],
+      [
+       "d",
+       "f"
+      ]
+     ],
+     "zero"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "foo": {
+    "baz": [
+     {
+      "bar": "a",
+      "bam": "b",
+      "boo": "c"
+     },
+     {
+      "bar": "d",
+      "bam": "e",
+      "boo": "f"
+     }
+    ],
+    "qux": [
+     "zero"
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.[baz[*].not_there || baz[*].bar, qux[0]]",
+    "result": [
+     [
+      "a",
+      "d"
+     ],
+     "zero"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "[[*],*]",
+    "result": [
+     null,
+     [
+      "object"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "multiselect",
+  "given": [],
+  "cases": [
+   {
+    "expression": "[[*]]",
+    "result": [
+     []
+    ]
+   },
+   {
+    "expression": "missing.{foo: bar}",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "pipe",
+  "given": {
+   "foo": {
+    "bar": {
+     "baz": "subkey"
+    },
+    "other": {
+     "baz": "subkey"
+    },
+    "other2": {
+     "baz": "subkey"
+    },
+    "other3": {
+     "notbaz": [
+      "a",
+      "b",
+      "c"
+     ]
+    },
+    "other4": {
+     "notbaz": [
+      "a",
+      "b",
+      "c"
+     ]
+    }
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.*.baz | [0]",
+    "result": "subkey"
+   },
+   {
+    "expression": "foo.*.baz | [2]",
+    "result": "subkey"
+   },
+   {
+    "expression": "foo.bar.* | [0]",
+    "result": "subkey"
+   },
+   {
+    "expression": "foo.*.notbaz | [*]",
+    "result": [
+     [
+      "a",
+      "b",
+      "c"
+     ],
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ]
+   },
+   {
+    "expression": "{\"a\": foo.bar, \"b\": foo.other} | *.baz",
+    "result": [
+     "subkey",
+     "subkey"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "pipe",
+  "given": {
+   "foo": {
+    "bar": {
+     "baz": "one"
+    },
+    "other": {
+     "baz": "two"
+    },
+    "other2": {
+     "baz": "three"
+    },
+    "other3": {
+     "notbaz": [
+      "a",
+      "b",
+      "c"
+     ]
+    },
+    "other4": {
+     "notbaz": [
+      "d",
+      "e",
+      "f"
+     ]
+    }
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo | bar",
+    "result": {
+     "baz": "one"
+    }
+   },
+   {
+    "expression": "foo | bar | baz",
+    "result": "one"
+   },
+   {
+    "expression": "foo|bar| baz",
+    "result": "one"
+   },
+   {
+    "expression": "not_there | [0]",
+    "result": null
+   },
+   {
+    "expression": "not_there | [0]",
+    "result": null
+   },
+   {
+    "expression": "{\"a\": foo.bar, \"b\": foo.other} | a",
+    "result": {
+     "baz": "one"
+    }
+   },
+   {
+    "expression": "{\"a\": foo.bar, \"b\": foo.other} | b",
+    "result": {
+     "baz": "two"
+    }
+   },
+   {
+    "expression": "foo | not_there || bar",
+    "result": {
+     "baz": "one"
+    }
+   }
+  ]
+ },
+ {
+  "suite": "pipe",
+  "given": {
+   "foo": [
+    {
+     "bar": [
+      {
+       "baz": "one"
+      },
+      {
+       "baz": "two"
+      }
+     ]
+    },
+    {
+     "bar": [
+      {
+       "baz": "three"
+      },
+      {
+       "baz": "four"
+      }
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*].bar[*] | [0][0]",
+    "result": {
+     "baz": "one"
+    }
+   }
+  ]
+ },
+ {
+  "suite": "slice",
+  "given": {
+   "foo": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "bar": {
+    "baz": 1
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo[0:10]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[0:10:]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[0::]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[0:]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[::1]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[:10:]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[::]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[:]",
+    "result": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[1:9]",
+    "result": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "expression": "foo[0:10:2]",
+    "result": [
+     0,
+     2,
+     4,
+     6,
+     8
+    ]
+   },
+   {
+    "expression": "foo[5:]",
+    "result": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "expression": "foo[::2]",
+    "result": [
+     0,
+     2,
+     4,
+     6,
+     8
+    ]
+   },
+   {
+    "expression": "foo[::-1]",
+    "result": [
+     9,
+     8,
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ]
+   },
+   {
+    "expression": "foo[10:0:-1]",
+    "result": [
+     9,
+     8,
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1
+    ]
+   },
+   {
+    "expression": "foo[8:2:-2]",
+    "result": [
+     8,
+     6,
+     4
+    ]
+   },
+   {
+    "expression": "foo[10:-20]",
+    "result": []
+   },
+   {
+    "expression": "foo[-4:-1]",
+    "result": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "expression": "foo[8:2:0]",
+    "error": "invalid-value"
+   },
+   {
+    "expression": "foo[8:2&]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[2:a:3]",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "slice",
+  "given": {
+   "foo": [
+    {
+     "a": 1
+    },
+    {
+     "a": 2
+    },
+    {
+     "a": 3
+    }
+   ],
+   "bar": [
+    {
+     "a": {
+      "b": 1
+     }
+    },
+    {
+     "a": {
+      "b": 2
+     }
+    },
+    {
+     "a": {
+      "b": 3
+     }
+    }
+   ],
+   "baz": 50
+  },
+  "cases": [
+   {
+    "expression": "foo[:2].a",
+    "result": [
+     1,
+     2
+    ]
+   },
+   {
+    "expression": "foo[:2].a.b",
+    "result": []
+   },
+   {
+    "expression": "bar[::-1].a.b",
+    "result": [
+     3,
+     2,
+     1
+    ]
+   },
+   {
+    "expression": "bar[:2].a.b",
+    "result": [
+     1,
+     2
+    ]
+   },
+   {
+    "expression": "baz[:2].a",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "slice",
+  "given": [
+   {
+    "a": 1
+   },
+   {
+    "a": 2
+   },
+   {
+    "a": 3
+   }
+  ],
+  "cases": [
+   {
+    "expression": "[:2].a",
+    "result": [
+     1,
+     2
+    ]
+   },
+   {
+    "expression": "[::-1].a",
+    "result": [
+     3,
+     2,
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "foo",
+    "result": null
+   },
+   {
+    "expression": "foo.1",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo.-11",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo.",
+    "error": "syntax"
+   },
+   {
+    "expression": ".foo",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo..bar",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[.]",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": ".",
+    "error": "syntax"
+   },
+   {
+    "expression": ":",
+    "error": "syntax"
+   },
+   {
+    "expression": ",",
+    "error": "syntax"
+   },
+   {
+    "expression": "]",
+    "error": "syntax"
+   },
+   {
+    "expression": "[",
+    "error": "syntax"
+   },
+   {
+    "expression": "}",
+    "error": "syntax"
+   },
+   {
+    "expression": ")",
+    "error": "syntax"
+   },
+   {
+    "expression": "(",
+    "error": "syntax"
+   },
+   {
+    "expression": "a][",
+    "error": "syntax"
+   },
+   {
+    "expression": "@``",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "![!(!",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {},
+  "cases": [
+   {
+    "expression": "(@",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {},
+  "cases": [
+   {
+    "expression": "@(foo)",
+    "error": "syntax"
+   },
+   {
+    "expression": "\"foo\"(bar)",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "*.foo",
+    "result": []
+   },
+   {
+    "expression": ".*",
+    "error": "syntax"
+   },
+   {
+    "expression": "*0",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[*]bar",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "[0]",
+    "result": null
+   },
+   {
+    "expression": "[*]",
+    "result": null
+   },
+   {
+    "expression": "*.[0]",
+    "error": "syntax"
+   },
+   {
+    "expression": "[*].bar",
+    "result": null
+   },
+   {
+    "expression": "[*][0]",
+    "result": null
+   },
+   {
+    "expression": "led[*",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {},
+  "cases": [
+   {
+    "expression": "[:@]",
+    "error": "syntax"
+   },
+   {
+    "expression": "[:::]",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "foo[0]",
+    "result": null
+   },
+   {
+    "expression": "foo[0, 1]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo.[*]",
+    "result": null
+   },
+   {
+    "expression": "foo[0, ]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[0,",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[abc, ]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo.[abc]",
+    "result": null
+   },
+   {
+    "expression": "foo.[abc,, def]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo.[0, 1]",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "a{",
+    "error": "syntax"
+   },
+   {
+    "expression": "a{foo:",
+    "error": "syntax"
+   },
+   {
+    "expression": "a{foo: 0",
+    "error": "syntax"
+   },
+   {
+    "expression": "a{foo: 0, ",
+    "error": "syntax"
+   },
+   {
+    "expression": "a{foo: ,}",
+    "error": "syntax"
+   },
+   {
+    "expression": "a{foo: bar}",
+    "error": "syntax"
+   },
+   {
+    "expression": "a.{}",
+    "error": "syntax"
+   },
+   {
+    "expression": "a.{foo:}",
+    "error": "syntax"
+   },
+   {
+    "expression": "a.{foo: bar}",
+    "result": null
+   },
+   {
+    "expression": "a.{foo: bar, baz: bam}",
+    "result": null
+   },
+   {
+    "expression": "a.{foo: bar, }",
+    "error": "syntax"
+   },
+   {
+    "expression": "a.{foo: bar, baz:}",
+    "error": "syntax"
+   },
+   {
+    "expression": "a.{foo: bar, baz: bam, }",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "foo.|| bar",
+    "error": "syntax"
+   },
+   {
+    "expression": " || foo",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo || || foo",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo.[a || b]",
+    "result": null
+   },
+   {
+    "expression": "\"foo",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "foo[?bar==]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[?==]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[?==bar]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[?bar==baz?]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[?bar==`[0, 1, 2]`]",
+    "result": null
+   },
+   {
+    "expression": "foo[?bar==`[\"a\", \"b\", \"c\"]`]",
+    "result": null
+   },
+   {
+    "expression": "foo[?bar<>baz]",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[bar==baz]",
+    "error": "syntax"
+   },
+   {
+    "expression": "[?\"\\\\\">`\"foo\"`]",
+    "result": null
+   },
+   {
+    "expression": "[?\"\\\\\" > `\"foo\"`]",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "bar.baz.noexists.`\"literal\"`",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[*].name.`\"literal\"`",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[].name.`\"literal\"`.`\"subliteral\"`",
+    "error": "syntax"
+   },
+   {
+    "expression": "foo[].name.noexist.`\"literal\"`",
+    "error": "syntax"
+   },
+   {
+    "expression": "twolen[*].`\"foo\"`",
+    "error": "syntax"
+   },
+   {
+    "expression": "twolen[*].threelen[*].`\"bar\"`",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": {
+   "type": "object"
+  },
+  "cases": [
+   {
+    "expression": "foo",
+    "result": null
+   },
+   {
+    "expression": "\"foo\"",
+    "result": null
+   },
+   {
+    "expression": "\"\\\\\"",
+    "result": null
+   },
+   {
+    "expression": "\"\\u\"",
+    "error": "syntax"
+   }
+  ]
+ },
+ {
+  "suite": "syntax",
+  "given": [],
+  "cases": [
+   {
+    "expression": "*||*|*|*",
+    "result": null
+   },
+   {
+    "expression": "*[]||[*]",
+    "result": []
+   },
+   {
+    "expression": "[*.*]",
+    "result": [
+     null
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "unicode",
+  "given": {
+   "\u262f": true
+  },
+  "cases": [
+   {
+    "expression": "\"\u262f\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "unicode",
+  "given": {
+   "\u266a\u266b\u2022*\u00a8*\u2022.\u00b8\u00b8\u2764\u00b8\u00b8.\u2022*\u00a8*\u2022\u266b\u266a": true
+  },
+  "cases": [
+   {
+    "expression": "\"\u266a\u266b\u2022*\u00a8*\u2022.\u00b8\u00b8\u2764\u00b8\u00b8.\u2022*\u00a8*\u2022\u266b\u266a\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "unicode",
+  "given": {
+   "\u2603": true
+  },
+  "cases": [
+   {
+    "expression": "\"\u2603\"",
+    "result": true
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": {
+    "bar": {
+     "baz": "val"
+    },
+    "other": {
+     "baz": "val"
+    },
+    "other2": {
+     "baz": "val"
+    },
+    "other3": {
+     "notbaz": [
+      "a",
+      "b",
+      "c"
+     ]
+    },
+    "other4": {
+     "notbaz": [
+      "a",
+      "b",
+      "c"
+     ]
+    },
+    "other5": {
+     "other": {
+      "a": 1,
+      "b": 1,
+      "c": 1
+     }
+    }
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.bar.*",
+    "result": [
+     "val"
+    ]
+   },
+   {
+    "expression": "foo.*.notbaz",
+    "result": [
+     [
+      "a",
+      "b",
+      "c"
+     ],
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ]
+   },
+   {
+    "expression": "foo.*.notbaz[0]",
+    "result": [
+     "a",
+     "a"
+    ]
+   },
+   {
+    "expression": "foo.*.notbaz[-1]",
+    "result": [
+     "c",
+     "c"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": {
+    "first-1": {
+     "second-1": "val"
+    },
+    "first-2": {
+     "second-1": "val"
+    },
+    "first-3": {
+     "second-1": "val"
+    }
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.*",
+    "result": [
+     {
+      "second-1": "val"
+     },
+     {
+      "second-1": "val"
+     },
+     {
+      "second-1": "val"
+     }
+    ]
+   },
+   {
+    "expression": "foo.*.*",
+    "result": [
+     [
+      "val"
+     ],
+     [
+      "val"
+     ],
+     [
+      "val"
+     ]
+    ]
+   },
+   {
+    "expression": "foo.*.*.*",
+    "result": [
+     [],
+     [],
+     []
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "top1": {
+    "sub1": {
+     "foo": "one"
+    }
+   },
+   "top2": {
+    "sub1": {
+     "foo": "one"
+    }
+   }
+  },
+  "cases": [
+   {
+    "expression": "*.sub1",
+    "result": [
+     {
+      "foo": "one"
+     },
+     {
+      "foo": "one"
+     }
+    ]
+   },
+   {
+    "expression": "*.*",
+    "result": [
+     [
+      {
+       "foo": "one"
+      }
+     ],
+     [
+      {
+       "foo": "one"
+      }
+     ]
+    ]
+   },
+   {
+    "expression": "*.*.foo[]",
+    "result": [
+     "one",
+     "one"
+    ]
+   },
+   {
+    "expression": "*.sub1.foo",
+    "result": [
+     "one",
+     "one"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": [
+    {
+     "bar": "one"
+    },
+    {
+     "bar": "two"
+    },
+    {
+     "bar": "three"
+    },
+    {
+     "notbar": "four"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*].bar",
+    "result": [
+     "one",
+     "two",
+     "three"
+    ]
+   },
+   {
+    "expression": "foo[*].notbar",
+    "result": [
+     "four"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": [
+   {
+    "bar": "one"
+   },
+   {
+    "bar": "two"
+   },
+   {
+    "bar": "three"
+   },
+   {
+    "notbar": "four"
+   }
+  ],
+  "cases": [
+   {
+    "expression": "[*]",
+    "result": [
+     {
+      "bar": "one"
+     },
+     {
+      "bar": "two"
+     },
+     {
+      "bar": "three"
+     },
+     {
+      "notbar": "four"
+     }
+    ]
+   },
+   {
+    "expression": "[*].bar",
+    "result": [
+     "one",
+     "two",
+     "three"
+    ]
+   },
+   {
+    "expression": "[*].notbar",
+    "result": [
+     "four"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": {
+    "bar": [
+     {
+      "baz": [
+       "one",
+       "two",
+       "three"
+      ]
+     },
+     {
+      "baz": [
+       "four",
+       "five",
+       "six"
+      ]
+     },
+     {
+      "baz": [
+       "seven",
+       "eight",
+       "nine"
+      ]
+     }
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.bar[*].baz",
+    "result": [
+     [
+      "one",
+      "two",
+      "three"
+     ],
+     [
+      "four",
+      "five",
+      "six"
+     ],
+     [
+      "seven",
+      "eight",
+      "nine"
+     ]
+    ]
+   },
+   {
+    "expression": "foo.bar[*].baz[2]",
+    "result": [
+     "three",
+     "six",
+     "nine"
+    ]
+   },
+   {
+    "expression": "foo.bar[*].baz[3]",
+    "result": []
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": {
+    "bar": [
+     [
+      "one",
+      "two"
+     ],
+     [
+      "three",
+      "four"
+     ]
+    ]
+   }
+  },
+  "cases": [
+   {
+    "expression": "foo.bar[*]",
+    "result": [
+     [
+      "one",
+      "two"
+     ],
+     [
+      "three",
+      "four"
+     ]
+    ]
+   },
+   {
+    "expression": "foo.bar[0]",
+    "result": [
+     "one",
+     "two"
+    ]
+   },
+   {
+    "expression": "foo.bar[0][0]",
+    "result": "one"
+   },
+   {
+    "expression": "foo.bar[0][0][0]",
+    "result": null
+   },
+   {
+    "expression": "foo.bar[0][0][0][0]",
+    "result": null
+   },
+   {
+    "expression": "foo[0][0]",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": [
+    {
+     "bar": [
+      {
+       "kind": "basic"
+      },
+      {
+       "kind": "intermediate"
+      }
+     ]
+    },
+    {
+     "bar": [
+      {
+       "kind": "advanced"
+      },
+      {
+       "kind": "expert"
+      }
+     ]
+    },
+    {
+     "bar": "string"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*].bar[*].kind",
+    "result": [
+     [
+      "basic",
+      "intermediate"
+     ],
+     [
+      "advanced",
+      "expert"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": [
+    {
+     "bar": {
+      "kind": "basic"
+     }
+    },
+    {
+     "bar": {
+      "kind": "intermediate"
+     }
+    },
+    {
+     "bar": {
+      "kind": "advanced"
+     }
+    },
+    {
+     "bar": {
+      "kind": "expert"
+     }
+    },
+    {
+     "bar": "string"
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*].bar.kind",
+    "result": [
+     "basic",
+     "intermediate",
+     "advanced",
+     "expert"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": [
+    {
+     "bar": [
+      "one",
+      "two"
+     ]
+    },
+    {
+     "bar": [
+      "three",
+      "four"
+     ]
+    },
+    {
+     "bar": [
+      "five"
+     ]
+    }
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*].bar[0]",
+    "result": [
+     "one",
+     "three",
+     "five"
+    ]
+   },
+   {
+    "expression": "foo[*].bar[1]",
+    "result": [
+     "two",
+     "four"
+    ]
+   },
+   {
+    "expression": "foo[*].bar[2]",
+    "result": []
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": [
+    [
+     "one",
+     "two"
+    ],
+    [
+     "three",
+     "four"
+    ],
+    [
+     "five"
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*][0]",
+    "result": [
+     "one",
+     "three",
+     "five"
+    ]
+   },
+   {
+    "expression": "foo[*][1]",
+    "result": [
+     "two",
+     "four"
+    ]
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "foo": [
+    [
+     [
+      "one",
+      "two"
+     ],
+     [
+      "three",
+      "four"
+     ]
+    ],
+    [
+     [
+      "five",
+      "six"
+     ],
+     [
+      "seven",
+      "eight"
+     ]
+    ],
+    [
+     [
+      "nine"
+     ],
+     [
+      "ten"
+     ]
+    ]
+   ]
+  },
+  "cases": [
+   {
+    "expression": "foo[*][0][1]",
+    "result": [
+     "two",
+     "six"
+    ]
+   },
+   {
+    "expression": "foo[*][2][2]",
+    "result": []
+   },
+   {
+    "expression": "bar[*]",
+    "result": null
+   },
+   {
+    "expression": "bar[*].baz[*]",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "string": "string",
+   "hash": {
+    "foo": "bar",
+    "bar": "baz"
+   },
+   "number": 23,
+   "nullvalue": null
+  },
+  "cases": [
+   {
+    "expression": "string[*]",
+    "result": null
+   },
+   {
+    "expression": "hash[*]",
+    "result": null
+   },
+   {
+    "expression": "nullvalue[*]",
+    "result": null
+   },
+   {
+    "expression": "string[*].foo",
+    "result": null
+   },
+   {
+    "expression": "number[*].foo",
+    "result": null
+   },
+   {
+    "expression": "nullvalue[*].foo",
+    "result": null
+   }
+  ]
+ },
+ {
+  "suite": "wildcard",
+  "given": {
+   "string": "string",
+   "hash": {
+    "foo": "val",
+    "bar": "val"
+   },
+   "number": 23,
+   "array": [
+    1,
+    2,
+    3
+   ],
+   "nullvalue": null
+  },
+  "cases": [
+   {
+    "expression": "string.*",
+    "result": null
+   },
+   {
+    "expression": "array.*",
+    "result": null
+   },
+   {
+    "expression": "nullvalue.*",
+    "result": null
+   }
+  ]
+ }
+]

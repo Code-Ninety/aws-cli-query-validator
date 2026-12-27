@@ -1,0 +1,398 @@
+[
+ {
+  "page": "athena/batch-get-query-execution.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws athena batch-get-query-execution \\\n        --query-execution-ids a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 a1b2c3d4-5678-90ab-cdef-EXAMPLE22222"
+ },
+ {
+  "page": "athena/create-named-query.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws athena create-named-query \\\n        --name \"SEA to JFK delayed flights Jan 2016\" \\\n        --description \"Both arrival and departure delayed more than 10 minutes.\" \\\n        --database sampledb \\\n        --query-string \"SELECT flightdate, carrier, flightnum, origin, dest, depdelayminutes, arrdelayminutes FROM sampledb.flights_parquet WHERE yr = 2016 AND month = 1 AND origin = '\\\"SEA\\\"' AND dest = '\\\"JFK\\\"' AND depdelayminutes > 10 AND arrdelayminutes > 10\" \\\n        --work-group AthenaAdmin"
+ },
+ {
+  "page": "athena/get-query-execution.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws athena get-query-execution \\\n        --query-execution-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111"
+ },
+ {
+  "page": "athena/start-query-execution.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws athena start-query-execution \\\n        --query-string \"select date, location, browser, uri, status from cloudfront_logs where method = 'GET' and status = 200 and location like 'SFO%' limit 10\" \\\n        --work-group \"AthenaAdmin\" \\\n        --query-execution-context Database=cflogsdatabase,Catalog=AwsDataCatalog"
+ },
+ {
+  "page": "athena/stop-query-execution.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws athena stop-query-execution \\\n        --query-execution-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111"
+ },
+ {
+  "page": "cloudfront/sign-cookies.rst",
+  "line": 46,
+  "shell": "sh",
+  "command": "    aws cloudfront sign-cookies \\\n        --resource \"https://d111111abcdef8.cloudfront.net/*\" \\\n        --key-pair-id APKAEIBAERJR2EXAMPLE \\\n        --private-key file://cf-signer-priv-key.pem \\\n        --date-less-than 2020-01-01 \\\n        --hash-algorithm SHA256 \\\n        --query '\"CloudFront-Signature\"' \\\n        --output text"
+ },
+ {
+  "page": "codeartifact/get-authorization-token.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws codeartifact get-authorization-token \\\n        --domain test-domain \\\n        --query authorizationToken \\\n        --output text"
+ },
+ {
+  "page": "directconnect/describe-connection-loa.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws directconnect describe-connection-loa \\\n        --connection-id dxcon-fh6ayh1d \\\n        --query loa.loaContent \\\n        --output text | base64 --decode > myLoaCfa.pdf"
+ },
+ {
+  "page": "directconnect/describe-connection-loa.rst",
+  "line": 18,
+  "shell": "cmd",
+  "command": "    aws directconnect describe-connection-loa ^\n        --connection-id dxcon-fh6ayh1d ^\n        --query loa.loaContent ^\n        --output text > myLoaCfa.base64"
+ },
+ {
+  "page": "directconnect/describe-interconnect-loa.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws directconnect describe-interconnect-loa \\\n        --interconnect-id dxcon-fh6ayh1d \\\n        --query loa.loaContent \\\n        --output text | base64 --decode > myLoaCfa.pdf"
+ },
+ {
+  "page": "directconnect/describe-interconnect-loa.rst",
+  "line": 18,
+  "shell": "cmd",
+  "command": "    aws directconnect describe-interconnect-loa ^\n        --interconnect-id dxcon-fh6ayh1d ^\n        --query loa.loaContent ^\n        --output text > myLoaCfa.base64"
+ },
+ {
+  "page": "directconnect/describe-loa.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws directconnect describe-loa \\\n        --connection-id dxcon-fh6ayh1d \\\n        --query loa.loaContent \\\n        --output text | base64 --decode > myLoaCfa.pdf"
+ },
+ {
+  "page": "directconnect/describe-loa.rst",
+  "line": 18,
+  "shell": "cmd",
+  "command": "    aws directconnect describe-loa ^\n        --connection-id dxcon-fh6ayh1d ^\n        --query loa.loaContent ^\n        --output text > myLoaCfa.base64"
+ },
+ {
+  "page": "ec2/describe-dhcp-options.rst",
+  "line": 64,
+  "shell": "sh",
+  "command": "    aws ec2 describe-dhcp-options \\\n        --filters Name=key,Values=domain-name-servers Name=value,Values=example.com \\\n        --query \"DhcpOptions[*].[DhcpConfigurations,DhcpOptionsId]\""
+ },
+ {
+  "page": "ec2/describe-instance-type-offerings.rst",
+  "line": 69,
+  "shell": "sh",
+  "command": "    aws ec2 describe-instance-type-offerings \\\n        --filters Name=instance-type,Values=c5* \\\n        --query \"InstanceTypeOfferings[].InstanceType\" \\\n        --region us-west-2"
+ },
+ {
+  "page": "ec2/describe-instance-types.rst",
+  "line": 79,
+  "shell": "sh",
+  "command": "    aws ec2 describe-instance-types \\\n        --filters Name=hibernation-supported,Values=true \\\n        --query 'InstanceTypes[*].InstanceType'"
+ },
+ {
+  "page": "ec2/describe-instances.rst",
+  "line": 1182,
+  "shell": "sh",
+  "command": "    aws ec2 describe-instances \\\n        --query 'Reservations[*].Instances[*].{Instance:InstanceId,Subnet:SubnetId}'"
+ },
+ {
+  "page": "ec2/describe-instances.rst",
+  "line": 1187,
+  "shell": "cmd",
+  "command": "    aws ec2 describe-instances ^\n        --query \"Reservations[*].Instances[*].{Instance:InstanceId,Subnet:SubnetId}\""
+ },
+ {
+  "page": "ec2/describe-instances.rst",
+  "line": 1211,
+  "shell": "sh",
+  "command": "    aws ec2 describe-instances \\\n        --filters \"Name=instance-type,Values=t2.micro\" \\\n        --query \"Reservations[*].Instances[*].[InstanceId]\" \\\n        --output text"
+ },
+ {
+  "page": "ec2/describe-instances.rst",
+  "line": 1259,
+  "shell": "sh",
+  "command": "    aws ec2 describe-instances \\\n        --instance-ids i-0123a4567abcd1234 \\\n        --query \"Reservations[*].Instances[*].Placement\""
+ },
+ {
+  "page": "ec2/describe-instances.rst",
+  "line": 1325,
+  "shell": "sh",
+  "command": "    aws ec2 describe-instances \\\n        --filters \"Name=metadata-options.instance-metadata-tags,Values=enabled\" \\\n        --query \"Reservations[*].Instances[*].InstanceId\" \\\n        --output text"
+ },
+ {
+  "page": "ec2/describe-ipam-resource-discoveries.rst",
+  "line": 43,
+  "shell": "sh",
+  "command": "    aws ec2 describe-ipam-resource-discoveries \\\n        --query \"IpamResourceDiscoveries[*].IpamResourceDiscoveryId\""
+ },
+ {
+  "page": "ec2/describe-security-groups.rst",
+  "line": 95,
+  "shell": "sh",
+  "command": "    aws ec2 describe-security-groups \\\n        --filters Name=group-name,Values=*test* Name=tag:Test,Values=To-delete \\\n        --query \"SecurityGroups[*].{Name:GroupName,ID:GroupId}\""
+ },
+ {
+  "page": "ec2/describe-spot-instance-requests.rst",
+  "line": 73,
+  "shell": "sh",
+  "command": "    aws ec2 describe-spot-instance-requests \\\n        --filters Name=launch.instance-type,Values=m3.medium Name=launched-availability-zone,Values=us-west-2a \\\n        --query \"SpotInstanceRequests[*].[InstanceId]\" \\\n        --output text"
+ },
+ {
+  "page": "ec2/get-launch-template-data.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws ec2 get-launch-template-data \\\n        --instance-id i-0123d646e8048babc \\\n        --query 'LaunchTemplateData'"
+ },
+ {
+  "page": "ecr-public/describe-images.rst",
+  "line": 76,
+  "shell": "sh",
+  "command": "    aws ecr-public describe-images \\\n        --repository-name project-a/nginx-web-app  \\\n        --query 'sort_by(imageDetails,& imagePushedAt)[*].imageTags[*] | [0:2]' \\\n        --output text"
+ },
+ {
+  "page": "ecr-public/describe-repositories.rst",
+  "line": 28,
+  "shell": "sh",
+  "command": "    aws ecr-public describe-repositories \\\n        --region us-east-1 \\\n        --output table \\\n        --query \"repositories[*].repositoryName\""
+ },
+ {
+  "page": "ecr-public/get-authorization-token.rst",
+  "line": 23,
+  "shell": "sh",
+  "command": "    aws ecr-public get-authorization-token \\\n        --region us-east-1 \\\n        --output=text \\\n        --query 'authorizationData.authorizationToken'"
+ },
+ {
+  "page": "eks/describe-addon-versions.rst",
+  "line": 59,
+  "shell": "sh",
+  "command": "    aws eks describe-addon-versions  \\\n        --kubernetes-version=1.26 \\\n        --query 'sort_by(addons  &owner)[].{publisher: publisher, owner: owner, addonName: addonName, type: type}' \\\n        --output table "
+ },
+ {
+  "page": "eks/describe-addon-versions.rst",
+  "line": 109,
+  "shell": "sh",
+  "command": "    aws eks describe-addon-versions \\\n        --kubernetes-version=1.26 \\\n        --addon-name=vpc-cni \\\n        --query='addons[].addonVersions[].addonVersion'"
+ },
+ {
+  "page": "elbv2/describe-ssl-policies.rst",
+  "line": 56,
+  "shell": "sh",
+  "command": "    aws elbv2 describe-ssl-policies \\\n        --names ELBSecurityPolicy-TLS13-1-2-2021-06 \\\n        --query SslPolicies[*].Ciphers[*].Name"
+ },
+ {
+  "page": "emr/add-tags.rst",
+  "line": 13,
+  "shell": "sh",
+  "command": "    aws emr describe-cluster \\\n        --cluster-id j-xxxxxxx \\\n        --query Cluster.Tags"
+ },
+ {
+  "page": "emr/create-cluster.rst",
+  "line": 389,
+  "shell": "sh",
+  "command": "    aws emr describe-cluster \\\n        --cluster-id j-XXXXXXYY \\\n        --query Cluster.Tags"
+ },
+ {
+  "page": "greengrassv2/get-component.rst",
+  "line": 13,
+  "shell": "sh",
+  "command": "    aws greengrassv2 get-component \\\n        --arn arn:aws:greengrass:us-west-2:123456789012:components:com.example.HelloWorld:versions:1.0.0 \\\n        --recipe-output-format YAML \\\n        --query recipe \\\n        --output text | base64 --decode > com.example.HelloWorld-1.0.0.json"
+ },
+ {
+  "page": "greengrassv2/get-component.rst",
+  "line": 27,
+  "shell": "cmd",
+  "command": "    aws greengrassv2 get-component ^\n        --arn arn:aws:greengrass:us-west-2:123456789012:components:com.example.HelloWorld:versions:1.0.0 ^\n        --recipe-output-format YAML ^\n        --query recipe ^\n        --output text > com.example.HelloWorld-1.0.0.yaml.b64"
+ },
+ {
+  "page": "greengrassv2/get-component.rst",
+  "line": 45,
+  "shell": "powershell",
+  "command": "    aws greengrassv2 get-component `\n        --arn arn:aws:greengrass:us-west-2:123456789012:components:com.example.HelloWorld:versions:1.0.0 `\n        --recipe-output-format YAML `\n        --query recipe `\n        --output text > com.example.HelloWorld-1.0.0.yaml.b64"
+ },
+ {
+  "page": "iot/get-percentiles.rst",
+  "line": 28,
+  "shell": "sh",
+  "command": "    aws iot get-percentiles \\\n        --aggregation-field \"attributes.temperature\" \\\n        --query-string \"thingName:TempSensor*\" \\\n        --percents 10 25 50 75 90"
+ },
+ {
+  "page": "iot/search-index.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws iot search-index \\\n        --index-name \"AWS_Things\" \\\n        --query-string \"thingTypeName:LightBulb\""
+ },
+ {
+  "page": "iot/update-dynamic-thing-group.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws iot update-dynamic-thing-group \\\n        --thing-group-name \"RoomTooWarm\" \\\n        --thing-group-properties \"thingGroupDescription=\\\"This thing group contains rooms warmer than 65F.\\\"\" \\\n        --query-string \"attributes.temperature>65\""
+ },
+ {
+  "page": "kms/decrypt.rst",
+  "line": 23,
+  "shell": "sh",
+  "command": "    aws kms decrypt \\\n        --ciphertext-blob fileb://ExampleEncryptedFile \\\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --output text \\\n        --query Plaintext | base64 --decode > ExamplePlaintextFile"
+ },
+ {
+  "page": "kms/decrypt.rst",
+  "line": 39,
+  "shell": "cmd",
+  "command": "    aws kms decrypt ^\n        --ciphertext-blob fileb://ExampleEncryptedFile ^\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 ^\n        --output text ^\n        --query Plaintext > ExamplePlaintextFile.base64"
+ },
+ {
+  "page": "kms/encrypt.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws kms encrypt \\\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --plaintext fileb://ExamplePlaintextFile \\\n        --output text \\\n        --query CiphertextBlob | base64 --decode > ExampleEncryptedFile"
+ },
+ {
+  "page": "kms/encrypt.rst",
+  "line": 39,
+  "shell": "cmd",
+  "command": "    aws kms encrypt ^\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 ^\n        --plaintext fileb://ExamplePlaintextFile ^\n        --output text ^\n        --query CiphertextBlob > C:\\Temp\\ExampleEncryptedFile.base64"
+ },
+ {
+  "page": "kms/encrypt.rst",
+  "line": 57,
+  "shell": "sh",
+  "command": "    aws kms encrypt \\\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --encryption-algorithm RSAES_OAEP_SHA_256 \\\n        --plaintext fileb://ExamplePlaintextFile \\\n        --output text \\\n        --query CiphertextBlob | base64 --decode > ExampleEncryptedFile"
+ },
+ {
+  "page": "kms/generate-mac.rst",
+  "line": 40,
+  "shell": "sh",
+  "command": "    aws kms generate-mac \\\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --message fileb://EncodedMessage \\\n        --mac-algorithm HMAC_SHA_384 \\\n        --output text \\\n        --query Mac | base64 --decode > ExampleMac"
+ },
+ {
+  "page": "kms/generate-random.rst",
+  "line": 20,
+  "shell": "sh",
+  "command": "    aws kms generate-random \\\n        --number-of-bytes 32 \\\n        --output text \\\n        --query Plaintext | base64 --decode > ExampleRandom"
+ },
+ {
+  "page": "kms/get-public-key.rst",
+  "line": 32,
+  "shell": "sh",
+  "command": "    aws kms get-public-key \\\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --output text \\\n        --query PublicKey | base64 --decode > public_key.der"
+ },
+ {
+  "page": "kms/re-encrypt.rst",
+  "line": 45,
+  "shell": "cmd",
+  "command": "    aws kms re-encrypt ^\n        --ciphertext-blob fileb://ExampleEncryptedFile ^\n        --source-key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 ^\n        --destination-key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE22222 ^\n        --query CiphertextBlob ^\n        --output text > ExampleReEncryptedFile.base64"
+ },
+ {
+  "page": "kms/sign.rst",
+  "line": 43,
+  "shell": "sh",
+  "command": "    aws kms sign \\\n        --key-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --message fileb://EncodedMessage \\\n        --message-type RAW \\\n        --signing-algorithm RSASSA_PKCS1_V1_5_SHA_256 \\\n        --output text \\\n        --query Signature | base64 --decode > ExampleSignature"
+ },
+ {
+  "page": "lakeformation/get-work-unit-results.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws lakeformation get-work-unit-results \\\n        --query-id='a1b2c3d4-5678-90ab-cdef-EXAMPLE11111' \\\n        --work-unit-id '0' \\\n        --work-unit-token 'B2fMSdmQXe9umX8Ux8XCo4=' outfile"
+ },
+ {
+  "page": "lakeformation/get-work-units.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws lakeformation get-work-units \\\n        --query-id='a1b2c3d4-5678-90ab-cdef-EXAMPLE11111'"
+ },
+ {
+  "page": "networkflowmonitor/get-query-status-workload-insights-top-contributors-data.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws networkflowmonitor get-query-status-workload-insights-top-contributors-data \\\n        --scope-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111 \\\n        --query-id a1b2c3d4-5678-90ab-cdef-EXAMPLE22222"
+ },
+ {
+  "page": "networkflowmonitor/stop-query-monitor-top-contributors.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws networkflowmonitor stop-query-monitor-top-contributors \\\n        --monitor-name Demo \\\n        --query-id a1b2c3d4-5678-90ab-cdef-EXAMPLE11111"
+ },
+ {
+  "page": "rds/describe-db-cluster-parameters.rst",
+  "line": 46,
+  "shell": "sh",
+  "command": "    aws rds describe-db-cluster-parameters \\\n        --db-cluster-parameter-group-name default.aurora-mysql5.7 \\\n        --query 'Parameters[].{ParameterName:ParameterName}'"
+ },
+ {
+  "page": "rds/describe-db-cluster-parameters.rst",
+  "line": 103,
+  "shell": "sh",
+  "command": "    aws rds describe-db-cluster-parameters \\\n        --db-cluster-parameter-group-name default.aurora-mysql5.7 \\\n        --query 'Parameters[].{ParameterName:ParameterName,DataType:DataType,IsModifiable:IsModifiable} | [?DataType == `\"boolean\"`] | [?IsModifiable == `true`]'"
+ },
+ {
+  "page": "rds/describe-db-clusters.rst",
+  "line": 100,
+  "shell": "sh",
+  "command": "    aws rds describe-db-clusters \\\n        --query 'DBClusters[].{DBClusterIdentifier:DBClusterIdentifier,Endpoint:Endpoint,ReaderEndpoint:ReaderEndpoint}'"
+ },
+ {
+  "page": "rds/describe-db-snapshots.rst",
+  "line": 45,
+  "shell": "sh",
+  "command": "    aws rds describe-db-snapshots \\\n        --snapshot-type manual \\\n        --query \"length(*[].{DBSnapshots:SnapshotType})\""
+ },
+ {
+  "page": "resource-explorer-2/search.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws resource-explorer-2 search \\\n        --query-string \"service:iam\""
+ },
+ {
+  "page": "resource-explorer-2/search.rst",
+  "line": 40,
+  "shell": "sh",
+  "command": "    aws resource-explorer-2 search \\\n        --query-string \"*\" \\\n        --view-arn arn:aws:resource-explorer-2:us-west-2:123456789012:view/My-EC2-view/a1b2c3d4-5678-90ab-cdef-EXAMPLE22222"
+ },
+ {
+  "page": "s3api/get-bucket-policy.rst",
+  "line": 21,
+  "shell": "sh",
+  "command": "    aws s3api get-bucket-policy \\\n        --bucket amzn-s3-demo-bucket \\\n        --query Policy \\\n        --output text > policy.json"
+ },
+ {
+  "page": "s3api/list-buckets.rst",
+  "line": 6,
+  "shell": "sh",
+  "command": "    aws s3api list-buckets \\\n        --query \"Buckets[].Name\""
+ },
+ {
+  "page": "s3api/list-objects.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws s3api list-objects \\\n        --bucket amzn-s3-demo-bucket \\\n        --query 'Contents[].{Key: Key, Size: Size}'"
+ },
+ {
+  "page": "ssm/describe-instance-patches.rst",
+  "line": 62,
+  "shell": "sh",
+  "command": "    aws ssm describe-instance-patches \\\n        --instance-id \"i-1234567890abcdef0\" \\\n        --filters Key=State,Values=Installed \\\n        --query 'Patches[?InstalledTime >= `\"2023-01-01T16:00:00\"`]'"
+ },
+ {
+  "page": "ssm/get-parameters.rst",
+  "line": 42,
+  "shell": "sh",
+  "command": "    aws ssm get-parameters \\\n        --names MyStringParameter MyStringListParameter \\\n        --query \"Parameters[*].{Name:Name,Value:Value}\""
+ },
+ {
+  "page": "vpc-lattice/list-service-network-service-associations.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws vpc-lattice list-service-network-service-associations \\\n        --service-network-identifier sn-080ec7dc93EXAMPLE \\\n        --query items[*].id"
+ },
+ {
+  "page": "vpc-lattice/list-services.rst",
+  "line": 5,
+  "shell": "sh",
+  "command": "    aws vpc-lattice list-services \\\n        --query items[*].arn"
+ }
+]
