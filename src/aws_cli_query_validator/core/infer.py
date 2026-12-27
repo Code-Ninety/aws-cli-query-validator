@@ -268,7 +268,7 @@ class _Walk:
         return shape_of(node.value)
 
     def _expref(self, node: Node, _: Shape) -> Shape:
-        # Only a function can use it, and there it is visited item by item.
+        # Only a function can use it, and ``_call`` visits it once more for the items of the list.
         self.visit(node.children[0], Unknown())
         return Unknown()
 
@@ -292,8 +292,6 @@ class _Walk:
         item: Shape = Unknown()
         good = True
         for number, (child, allowed) in enumerate(arguments):
-            if allowed == ("expref",):
-                continue
             shapes[number] = self.visit(child, shape)
             self._advise(child, is_value=number > 0)
             what = refusal(shapes[number], allowed)

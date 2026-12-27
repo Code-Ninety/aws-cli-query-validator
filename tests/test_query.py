@@ -79,7 +79,6 @@ def check_places(query: str) -> None:
             assert ours.source
             assert query.startswith(ours.source, ours.at)
             if ours.kind != "literal":
-                assert ours.source in {ours.value, query[ours.at : ours.at + len(ours.source)]}
                 again = parse(ours.source)
                 assert (again.kind, again.value) == ("field", ours.value)
             else:
@@ -99,6 +98,7 @@ def test_places_in_the_official_cases() -> None:
 @example("'x'")
 @example('"x"')
 @example("a.'b\\'c'")
+@example("X.Xa")
 def test_accepts_and_refuses_what_jmespath_does(query: str) -> None:
     if not refused(query):
         check_places(query)
@@ -121,6 +121,7 @@ def test_accepts_and_refuses_what_jmespath_does(query: str) -> None:
         ("a.a.a", [("a", 0), ("a", 2), ("a", 4)]),
         ("*.a || `1`", [("a", 2), (1, 7)]),
         ("a\n.b", [("a", 0), ("b", 3)]),
+        ("X.Xa", [("X", 0), ("Xa", 2)]),
     ],
 )
 def test_places_of_names(query: str, names: list[tuple[Any, int]]) -> None:
@@ -149,6 +150,11 @@ def test_a_part_without_a_name_stands_at_the_last_name(query: str, at: int) -> N
         ('"\\x"', 0, 'the text in " is not valid JSON'),
         ("a b", 2, "'b' does not fit here"),
         ("a[*]]", 4, "']' does not fit here"),
+        ("a 'b\\'c'", 2, "'b\\'c' does not fit here"),
+        ('a "b"', 2, '"b" does not fit here'),
+        ("a `1`", 2, "`1` does not fit here"),
+        ('a[?b==`"\\x"`]', 6, "the text in ` is not valid JSON"),
+        (f"a[{'9' * 5000}]", 0, "a number is too long"),
     ],
 )
 def test_what_is_wrong_and_where(query: str, at: int, message: str) -> None:
@@ -186,6 +192,13 @@ def test_reads_what_is_nested_almost_as_deeply_as_allowed() -> None:
     assert parse("[" + ", ".join(["a"] * 3000) + "]").kind == "multi_select_list"
 
 
+def test_how_deep_a_literal_may_be() -> None:
+    for begin, end in ("[", "]"), ('{"a": ', "}"):
+        assert parse(f"`{begin * MAX_DEPTH}1{end * MAX_DEPTH}`").kind == "literal"
+        with pytest.raises(QueryError, match=r"^nested deeper"):
+            parse(f"`{begin * (MAX_DEPTH + 1)}1{end * (MAX_DEPTH + 1)}`")
+
+
 def test_old_literals_are_read_without_a_warning() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
@@ -208,6 +221,7 @@ def test_old_literals_are_read_without_a_warning() -> None:
         ("a[?b=='c'].~", True),
         ("a[?b==\"it's\" && c=='~'].d", False),
         ("'~' ~ '~'", True),
+        ("X[?b=='~'].X", False),
         ("'open ~", False),
         ('a[?b==`["c", ~]`].d', True),
         ('a[?b==`"~"`].c', False),

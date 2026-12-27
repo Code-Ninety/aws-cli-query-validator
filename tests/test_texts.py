@@ -44,6 +44,10 @@ def test_a_shell_script_is_one_piece() -> None:
         ("```sh title=x\na\n```\n", ["a"]),
         ("```sh\r\na\r\n```\r\n", ["a"]),
         ("```sh\n```\n", []),
+        ("```a`\n```sh\nb\n```\n", ["b"]),
+        ("~~~sh `x`\na\n~~~\n", ["a"]),
+        ("```sh\nout\n$ a\n```\n", ["a"]),
+        ("```sh\r\n$ a \\\r\n  b\r\nout\r\n```\r\n", ["a \\ b"]),
     ],
 )
 def test_markdown(content: str, expected: list[str]) -> None:
@@ -68,6 +72,20 @@ def test_markdown(content: str, expected: list[str]) -> None:
         ("a: &x {b: aws c}\n", []),
         ("run: |\r\n  aws a\r\n  aws b\r\n", ["aws a aws b"]),
         ("# run: aws a\n", []),
+        ("- aws a -b\n  --c d\n", ["aws a -b --c d"]),
+        ("- - aws a\n  b\n", ["aws a", "b"]),
+        ('- "x y": aws a\n', ["aws a"]),
+        ("  aws a\n  b\n", ["aws a b"]),
+        ("  aws a\n b\n", ["aws a", "b"]),
+        ("run: X=1 aws a\n  b: 'c\n", ["X=1 aws a b: 'c"]),
+        ("run: |\nname: c\n", ["c"]),
+        ("aws a\n\naws b\n", ["aws a", "aws b"]),
+        ("run: aws a\n  # it's\n", ["aws a"]),
+        ('run: "aws a \\\n  --b"\n', []),
+        ("run: ''\nx: 'aws a'\n", ["aws a"]),
+        ("run: 'aws a'", ["aws a"]),
+        ("run: 'aws a\n'\nb: 'aws c'\n", ["aws a", "aws c"]),
+        ("run: 'aws a\n  b'\nc: aws d\n", ["aws a b", "aws d"]),
         ("", []),
     ],
 )
@@ -115,6 +133,8 @@ def test_what_only_looks_like_a_template(content: str, kind: Kind) -> None:
 
 def test_a_folded_text_is_one_line_and_a_literal_one_is_not() -> None:
     [folded] = shell_pieces("run: >\n  aws a\n  --b\n", "yaml")
+    [two] = shell_pieces("run: >\n  aws a\n\n  aws b\n", "yaml")
+    assert two.text.count("\n") == 2
     [literal] = shell_pieces("run: |\n  aws a\n  --b\n", "yaml")
     assert "\n" not in folded.text.strip()
     assert "\n" in literal.text.strip()

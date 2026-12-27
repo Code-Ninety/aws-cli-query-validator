@@ -67,6 +67,8 @@ def test_shape_of_an_object() -> None:
         (MapOf(NUMBER), MapOf(NUMBER), MapOf(NUMBER)),
         (MapOf(NUMBER), MapOf(TEXT), MapOf(Unknown())),
         (MapOf(TEXT), ListOf(TEXT), Unknown()),
+        (MapOf(NULL), MapOf(TEXT), MapOf(TEXT)),
+        (MapOf(TEXT), MapOf(NULL), MapOf(TEXT)),
     ],
 )
 def test_join(first: Shape, second: Shape, expected: Shape) -> None:

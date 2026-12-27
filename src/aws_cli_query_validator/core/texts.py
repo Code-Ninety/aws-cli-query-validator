@@ -104,6 +104,12 @@ _PROPERTIES = re.compile(r"(?:[&!]\S*(?:[ \t]+|$))*")
 _BLOCK = re.compile(r"([|>])[-+0-9]*(?:[ \t]+(?:#.*)?)?")
 
 
+def _past(pattern: re.Pattern[str], line: str, column: int) -> int:
+    """Return the column after what the pattern matches at this one."""
+    found = pattern.match(line, column)
+    return found.end() if found else column
+
+
 def _indent(line: str) -> int:
     return len(line) - len(line.lstrip(" "))
 
@@ -125,16 +131,14 @@ class _Yaml:
 
     def value(self, start: int, line: str) -> Iterator[Piece]:
         """Return the text that begins on this line."""
-        dashes = _DASHES.match(line)
-        column = dashes.end() if dashes else 0
+        column = _past(_DASHES, line, 0)
         # The column the further lines of the text must be indented beyond.
-        parent = line.rfind("-", 0, column)
+        parent = line[:column].rfind("-")
         if key := _KEY.match(line, column):
             parent, column = column, key.end()
         elif parent < 0:
             parent = _indent(line) - 1
-        if properties := _PROPERTIES.match(line, column):
-            column = properties.end()
+        column = _past(_PROPERTIES, line, column)
         value = line[column:]
         if not value or value[0] in "#{[*":
             return
@@ -196,4 +200,4 @@ def _fold(text: str) -> str:
     for before, line in itertools.pairwise(lines):
         parts.append(" " if before.strip() and line.strip() else "\n")
         parts.append(line)
-    return "".join(parts).replace("\r ", "  ")
+    return "".join(parts)

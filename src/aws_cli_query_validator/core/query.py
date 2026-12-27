@@ -1,7 +1,7 @@
 """Reads a JMESPath query with the parser of the AWS CLI and finds the place of every name in it."""
 
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -65,7 +65,6 @@ def parse(query: str) -> Node:
         warnings.simplefilter("ignore")
         try:
             tokens = list(Lexer().tokenize(query))
-            _limit_nesting(tokens)
             tree = Parser().parse(query).parsed
         except RecursionError:
             raise _too_deep() from None
@@ -74,7 +73,10 @@ def parse(query: str) -> Node:
         except ValueError:
             # Python refuses to read a number with thousands of digits.
             raise QueryError("a number is too long", 0) from None
-    _limit_depth(tree, "children")
+    for token in tokens:
+        if token["type"] == "literal":
+            _limit_depth(token["value"], _items)
+    _limit_depth(tree, _parts)
     return _Builder(query, tokens).node(tree)
 
 
@@ -104,38 +106,25 @@ def _too_deep() -> QueryError:
     return QueryError(f"nested deeper than {MAX_DEPTH} levels", 0, "too-complex")
 
 
-def _inside(value: Any, key: str | None) -> list[Any]:  # noqa: ANN401 - any JSON value
-    """Return the parts one level down: of a tree by ``key``, of a JSON value without it."""
-    if key is not None:
-        # The three numbers of a slice stand where other parts have their children.
-        return [] if value["type"] == "slice" else list(value["children"])
+def _parts(tree: Any) -> Iterable[Any]:  # noqa: ANN401 - a part of the tree of jmespath.py
+    # The three numbers of a slice stand where other parts have their children.
+    return () if tree["type"] == "slice" else tree["children"]
+
+
+def _items(value: Any) -> Iterable[Any]:  # noqa: ANN401 - any JSON value
     if isinstance(value, dict):
-        return list(value.values())
-    return value if isinstance(value, list) else []
+        return value.values()
+    return value if isinstance(value, list) else ()
 
 
-def _limit_depth(value: Any, key: str | None = None) -> None:  # noqa: ANN401 - any JSON value
+def _limit_depth(value: Any, inside: Callable[[Any], Iterable[Any]]) -> None:  # noqa: ANN401
     """Refuse what would be too deep for the functions that follow, which call themselves."""
     level = [value]
     for _ in range(MAX_DEPTH + 1):
-        level = [below for one in level for below in _inside(one, key)]
+        level = [below for one in level for below in inside(one)]
         if not level:
             return
     raise _too_deep()
-
-
-def _limit_nesting(tokens: Sequence[Mapping[str, Any]]) -> None:
-    """Count brackets, and the depth of literals, before anything calls itself."""
-    depth = 0
-    for token in tokens:
-        if token["type"] in ("lbracket", "filter", "lparen", "lbrace"):
-            depth += 1
-        elif token["type"] in ("rbracket", "rparen", "rbrace"):
-            depth -= 1
-        elif token["type"] == "literal":
-            _limit_depth(token["value"])
-        if depth > MAX_DEPTH:
-            raise _too_deep()
 
 
 def _end(query: str, start: int) -> int:

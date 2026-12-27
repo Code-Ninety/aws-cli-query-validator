@@ -59,6 +59,8 @@ def texts(script: str) -> list[list[str]]:
         ('a "\\$', [["a", "$"]]),
         ('a "\\X"', [["a", "\\X"]]),
         ("a $", [["a", "$"]]),
+        ('a "b\\', [["a", "b\\"]]),
+        ("a) b", [["a"], ["b"]]),
         ("a $'", [["a", ""]]),
         ("a $'b\\", [["a", "b"]]),
         ("a $ b", [["a", "$", "b"]]),
@@ -96,6 +98,7 @@ def test_words(script: str, expected: list[list[str]]) -> None:
         ("a <(b c) d", [["a", "~", "d"], ["b", "c"]]),
         ("a >(b c) d", [["a", "~", "d"], ["b", "c"]]),
         ("a `` b", [["a", "~", "b"]]),
+        ('a "$((b + \' ))" c', [["a", "~", "c"]]),
         ("a ${b:-''} c", [["a", "~", "c"]]),
         ("a $'\\X'", [["a", "~"]]),
         ("a $'b\\tc'", [["a", "b~c"]]),
@@ -129,9 +132,10 @@ def test_where_every_character_stands() -> None:
 
 
 def test_where_what_the_shell_changes_stands() -> None:
-    script = "$ $'\\'\\t' \\b $((1)) a\\"
+    script = "$ $'\\'\\t' \\b $((1)) $'c' a\\"
     [command] = read_commands(script)
-    assert [word.at for word in command.words] == [(0, 1), (5, 6, 9), (11, 12), (13, 19), (20, 22)]
+    places = [(0, 1), (5, 6, 9), (11, 12), (13, 19), (22, 24), (25, 27)]
+    assert [word.at for word in command.words] == places
     assert [hole.kind for word in command.words for hole in word.holes] == ["variable"] * 2
 
 
@@ -151,6 +155,8 @@ def test_where_what_the_shell_changes_stands() -> None:
         "a $((1",
         "a $(b",
         "a <",
+        "a $(b # c",
+        "a $(b <<E\nc",
         "a b",
     ],
 )
@@ -176,6 +182,20 @@ def test_how_deep_commands_are_read(begin: str, end: str) -> None:
         commands = texts(script)
         assert commands[-1] == ["b"], script
         assert len(commands) == min(depth, levels) + 2, script
+        assert all(command.closed for command in read_commands(script))
+
+
+@pytest.mark.parametrize("before", ["$(b)", "`b`", '${c:-"d"}'])
+def test_what_stands_before_does_not_change_how_deep_commands_are_read(before: str) -> None:
+    script = "".join(f"a{level} {before} $(" for level in range(MAX_NESTING + 5))
+    names = {words[0] for words in texts(script + ")" * (MAX_NESTING + 5))} - {"b"}
+    assert names == {f"a{level}" for level in range(MAX_NESTING + 1)}
+
+
+def test_quotes_below_the_deepest_level() -> None:
+    script = f"{'a $(' * (MAX_NESTING + 1)}b ')'{')' * (MAX_NESTING + 1)}; c"
+    assert texts(script)[-1] == ["c"]
+    assert not any(command.closed for command in read_commands("$(" * 30 + '${b:-"c'))
 
 
 def test_backticks_count_as_a_level() -> None:

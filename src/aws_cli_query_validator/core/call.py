@@ -88,7 +88,7 @@ def read_call(command: Command) -> Call | Unread | None:
         arguments.query,
         frozenset(arguments.options),
         arguments.output,
-        arguments.open or HOLE in (arguments.output or ""),
+        arguments.open,
     )
 
 
@@ -136,6 +136,7 @@ class _Arguments:
             self.query = given
         elif name == "output":
             self.output = given.text
+            self.open = self.open or HOLE in given.text
         return False
 
 

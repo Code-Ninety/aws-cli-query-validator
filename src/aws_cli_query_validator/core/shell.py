@@ -65,6 +65,7 @@ _VARIABLE = re.compile(r"[A-Za-z_]\w*|[0-9@?#$*!-]", re.ASCII)
 _ESCAPE = re.compile(
     r"x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|c.|.", re.DOTALL
 )
+_TEXT_LINE = re.compile(r"[^\n]*\n|[^\n]+")
 _BACKTICK = re.compile(r"\\.|`", re.DOTALL)
 _QUOTE = re.compile(r'\\.|"', re.DOTALL)
 
@@ -77,7 +78,6 @@ class _Letters:
     at: list[int] = field(default_factory=list)
     holes: list[Hole] = field(default_factory=list)
     started: bool = False
-    quoted: bool = False
     closed: bool = True
 
     def add(self, character: str, at: int) -> None:
@@ -162,12 +162,9 @@ class _Reader:
     def skip_documents(self, pos: int, documents: list[str]) -> int:
         """Pass over the text of the here-documents that the last line began."""
         for delimiter in documents:
-            while pos < self.end:
-                found = self.script.find("\n", pos, self.end)
-                stop = self.end if found < 0 else found
-                text = self.script[pos:stop]
-                pos = min(stop + 1, self.end)
-                if text.strip() == delimiter:
+            for line in _TEXT_LINE.finditer(self.script, pos, self.end):
+                pos = line.end()
+                if line[0].strip() == delimiter:
                     break
         return pos
 
@@ -190,8 +187,7 @@ class _Reader:
             line.redirection = ""
             return pos
         line.words.append(letters.word(pos))
-        digits = not letters.quoted and self.script[begin:pos].isdigit()
-        line.digits_end = pos if digits else -1
+        line.digits_end = pos if self.script[begin:pos].isdigit() else -1
         return pos
 
     def piece(self, pos: int, letters: _Letters) -> int:
@@ -213,14 +209,13 @@ class _Reader:
     def backslash(self, pos: int, letters: _Letters) -> int:
         if skip := _CONTINUATION.match(self.script, pos):
             return skip.end()
-        letters.quoted = True
         if pos + 1 >= self.end:
             return pos + 1
         letters.add(self.script[pos + 1], pos + 1)
         return pos + 2
 
     def single_quotes(self, pos: int, letters: _Letters) -> int:
-        letters.started = letters.quoted = True
+        letters.started = True
         found = self.script.find("'", pos, self.end)
         stop = self.end if found < 0 else found
         for at in range(pos, stop):
@@ -231,7 +226,7 @@ class _Reader:
         return stop + 1
 
     def double_quotes(self, pos: int, letters: _Letters) -> int:
-        letters.started = letters.quoted = True
+        letters.started = True
         while pos < self.end:
             character = self.script[pos]
             if character == '"':
@@ -251,16 +246,17 @@ class _Reader:
         return pos
 
     def dollar(self, pos: int, letters: _Letters, *, quoted: bool) -> int:
-        after = self.script[pos + 1] if pos + 1 < self.end else ""
-        if not quoted and after in ("'", '"'):
-            # ``$'...'`` has its own escapes; of ``$"..."`` only the dollar goes.
-            return self.ansi_quotes(pos + 2, letters) if after == "'" else pos + 1
+        if not quoted and self.script.startswith("$'", pos):
+            return self.ansi_quotes(pos + 2, letters)
+        if not quoted and self.script.startswith('$"', pos):
+            # Only the dollar goes.
+            return pos + 1
         if self.script.startswith("$((", pos) and not _COMMANDS_IN_BRACKETS.match(self.script, pos):
             letters.fill("variable", pos)
             pos, closed = self.brackets(pos + 3, "()", 2, quoted=quoted)
-        elif after == "(":
+        elif self.script.startswith("$(", pos):
             return self.substitution(pos, letters)
-        elif after == "{":
+        elif self.script.startswith("${", pos):
             letters.fill("variable", pos)
             pos, closed = self.brackets(pos + 2, "{}", 1, quoted=quoted)
         elif name := _VARIABLE.match(self.script, pos + 1):
@@ -274,7 +270,7 @@ class _Reader:
 
     def ansi_quotes(self, pos: int, letters: _Letters) -> int:
         """Read ``$'...'``."""
-        letters.started = letters.quoted = True
+        letters.started = True
         while pos < self.end:
             character = self.script[pos]
             if character == "'":

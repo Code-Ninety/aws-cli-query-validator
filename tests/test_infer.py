@@ -90,6 +90,15 @@ def of(query: str, answer: Shape = ANSWER) -> Outcome:
         ("abs(Hosts[0].Size)", NUMBER),
         ("avg(Hosts[].Size)", NUMBER),
         ("ceil(`1.5`)", NUMBER),
+        ("abs(Hosts[0].Launched)", NUMBER),
+        ("reverse(Hosts[0].Launched)", Unknown()),
+        ("sort(`[null]`)", ListOf(Scalar("null"))),
+        ("sort_by(Hosts, &HostId)", ListOf(HOST)),
+        ("Hosts[?`1700000000` == Launched]", ListOf(HOST)),
+        ("Hosts[?Launched == '2026-01-01']", ListOf(HOST)),
+        ("`null`.a", Unknown()),
+        ("`null`[0]", Unknown()),
+        ("&Owner", Unknown()),
         ("floor(`1.5`)", NUMBER),
         ("contains(Owner, 'a')", BOOLEAN),
         ("Hosts[?contains(Tags[].Key, 'Name')]", ListOf(HOST)),
@@ -145,6 +154,56 @@ HOST_NAMES = set(HOST.fields)
             19,
             "unknown-field",
             "\"on\" is not in Hosts[]; a text is written 'on'",
+        ),
+        (
+            'Hosts[?"on"==State.Name]',
+            7,
+            "unknown-field",
+            "\"on\" is not in Hosts[]; a text is written 'on'",
+        ),
+        (
+            "Hosts[?State.Name==on]",
+            19,
+            "unknown-field",
+            "\"on\" is not in Hosts[]; a text is written 'on'",
+        ),
+        ("Hosts[?Stat=='on']", 7, "unknown-field", '"Stat" is not in Hosts[]'),
+        ("length(Host)", 7, "unknown-field", '"Host" is not in the answer'),
+        (
+            "starts_with(Owner, web)",
+            19,
+            "unknown-field",
+            "\"web\" is not in the answer; a text is written 'web'",
+        ),
+        (
+            "'x' == Count",
+            7,
+            "left-out-by-paging",
+            '"Count" is left out when the AWS CLI collects all pages; --no-paginate keeps it',
+        ),
+        (
+            "Hosts[].Disks | [?a=='1']",
+            18,
+            "not-an-object",
+            '"a" gives nothing here: it stands after a list',
+        ),
+        (
+            "Hosts[?State.Name=='on'].Tags[?length(@).x]",
+            41,
+            "not-an-object",
+            '"x" gives nothing here: it stands after a number',
+        ),
+        (
+            "keys(Hosts[0].Launched)",
+            0,
+            "wrong-arguments",
+            "argument 1 of keys() cannot be a time",
+        ),
+        (
+            "not_null(Owner, &Owner)",
+            0,
+            "wrong-arguments",
+            "argument 2 of not_null() must not begin with &",
         ),
         (
             "Hosts[?Encrypted==true]",
@@ -313,6 +372,10 @@ def test_what_is_wrong_and_where(query: str, at: int, code: str, message: str) -
         ("Hosts[?a=='1' && b=='2'].c", 3),
         ("Owner[].x[0].y", 1),
         ("nope(a, b).c", 1),
+        ("sort_by(Owner, &x)", 1),
+        ("sort_by(Hosts, &Tags)[0].x", 1),
+        ("Hosts[?Tags.x=='1'].Tags[?length(@) > `0`]", 1),
+        ("Hosts[?Size=='1' || Tags.x].Tags[?length(@) > `0`]", 2),
         ("Hosts[?Encrypted=='true'].HostId", 1),
     ],
 )
@@ -335,7 +398,8 @@ def test_a_filter_after_a_filter() -> None:
     right = "Hosts[?State.Name=='on'][].Tags[?Key=='Name'].Value"
     assert Witness().visit(compiled(wrong), data) == []
     assert Witness().visit(compiled(right), data) == [["a"]]
-    assert of(wrong).problems == (Problem(31, "filter-after-filter", SECOND_FILTER),)
+    found = (Problem(31, "filter-after-filter", SECOND_FILTER),)
+    assert of(wrong) == Outcome(ListOf(Unknown()), found)
     assert of(right) == Outcome(ListOf(ListOf(TEXT)), ())
     # A name that is wrong anyway is still the first filter's or the condition's own mistake.
     assert [p.code for p in of("Hosts[?state=='on'].Tags[0]").problems] == ["unknown-field"]
@@ -345,6 +409,8 @@ def test_after_a_mistake_nothing_more_is_known() -> None:
     assert of("Hosts[].hostid").shape == ListOf(Unknown())
     assert of("owner").shape == Unknown()
     assert of("nope(Owner)").shape == Unknown()
+    assert of("abs(Owner)").shape == Unknown()
+    assert of("sort_by(Hosts, &Tags)").shape == Unknown()
 
 
 def test_the_names_that_do_exist() -> None:

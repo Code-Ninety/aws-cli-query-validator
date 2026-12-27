@@ -2,7 +2,7 @@ import pytest
 
 from aws_cli_query_validator.core.call import Call, Unread, read_call
 from aws_cli_query_validator.core.query import HOLE
-from aws_cli_query_validator.core.shell import read_commands
+from aws_cli_query_validator.core.shell import Hole, read_commands
 
 
 def read(script: str) -> Call | Unread | None:
@@ -79,6 +79,7 @@ UNCLEAR = "the service or the operation is not written out"
         ("aws ec2 --query c", "unclear-command", UNCLEAR, 16),
         ("aws --new-option x ec2 b --query c", "unclear-command", UNCLEAR, 33),
         ("aws a b --query", "unclear-command", "there is nothing after --query", 8),
+        ("aws a b --query c --query", "unclear-command", "there is nothing after --query", 18),
         (
             "aws a b --query 'c",
             "not-closed",
@@ -124,5 +125,5 @@ def test_the_query_keeps_its_places_and_holes() -> None:
     call = read(script)
     assert isinstance(call, Call)
     assert call.query.text == f"x[{HOLE}].y"
-    assert [hole.index for hole in call.query.holes] == [2]
+    assert call.query.holes == (Hole(2, "variable"),)
     assert [script[at] for at in call.query.at[:-1]] == list("x[$].y")
