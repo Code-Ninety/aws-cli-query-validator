@@ -119,7 +119,7 @@ botocore 1.45.8, jmespath 1.1.0
 - AWS ships its own queries in botocore, to page through answers and to wait for a state. None of them may be called wrong.
 - Both mistakes are on [one page of the AWS CLI's documentation](https://github.com/aws/aws-cli/blob/2.44.8/awscli/examples/directconnect/describe-loa.rst). It asks for `loa.loaContent`, but `loaContent` stands at the top of the answer.
 
-`.venv/bin/python -m pytest` runs all 727 tests. On 27 December 2026 they passed on macOS with Python 3.13. Linux, Windows and other Python versions have not been tried yet.
+`.venv/bin/python -m pytest` runs all tests, more than 700. GitHub runs all tests on Linux, macOS and Windows with Python 3.11 to 3.15 for every change; [these are the results](https://github.com/Code-Ninety/aws-cli-query-validator/actions/workflows/ci.yml).
 
 ## How it works
 
