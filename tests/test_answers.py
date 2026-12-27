@@ -342,7 +342,7 @@ print(check_query("ec2", "describe-vpcs", "Vpcs[].VpcId"))
 """
     around = {**os.environ, "HOME": str(tmp_path), "USERPROFILE": str(tmp_path)}
     around |= {"AWS_DATA_PATH": str(models.parents[1]), "AWS_PROFILE": "none"}
-    result = subprocess.run(  # noqa: S603 - our own fixed command
+    result = subprocess.run(
         [sys.executable, "-c", script],
         check=False,
         capture_output=True,
