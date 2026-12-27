@@ -1,5 +1,7 @@
 # AWS CLI query validator
 
+[![Tests](https://github.com/Code-Ninety/aws-cli-query-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/Code-Ninety/aws-cli-query-validator/actions/workflows/ci.yml) [![Security](https://github.com/Code-Ninety/aws-cli-query-validator/actions/workflows/security.yml/badge.svg)](https://github.com/Code-Ninety/aws-cli-query-validator/actions/workflows/security.yml)
+
 This tool checks every AWS CLI query in your scripts and names the fields that do not exist in what the command returns.
 
 It is for people who keep `aws ... --query` commands in shell scripts, CI files or Markdown runbooks. A wrong field name there gives an empty answer and no error, so the script carries on with nothing. The tool reads your files, runs nothing in them, and needs no AWS account and no connection.
@@ -119,7 +121,13 @@ botocore 1.45.8, jmespath 1.1.0
 - AWS ships its own queries in botocore, to page through answers and to wait for a state. None of them may be called wrong.
 - Both mistakes are on [one page of the AWS CLI's documentation](https://github.com/aws/aws-cli/blob/2.44.8/awscli/examples/directconnect/describe-loa.rst). It asks for `loa.loaContent`, but `loaContent` stands at the top of the answer.
 
-`.venv/bin/python -m pytest` runs all tests, more than 700. GitHub runs all tests on Linux, macOS and Windows with Python 3.11 to 3.15 for every change; [these are the results](https://github.com/Code-Ninety/aws-cli-query-validator/actions/workflows/ci.yml).
+Machines check every change, and [anyone can read the runs](https://github.com/Code-Ninety/aws-cli-query-validator/actions):
+
+- More than 700 tests, on Linux and Windows with Python 3.11 to 3.15, on macOS with the oldest and the newest of them. They cover 99% of the lines and branches.
+- 2,177 small faults, put into the core one at a time to test the tests. They noticed 2,142. The other 35 make no difference, and [each is named with its reason](https://github.com/Code-Ninety/aws-cli-query-validator/blob/main/scripts/harmless_changes.json).
+- CodeQL, a search for secrets in the whole history, and an audit of the tools for known holes.
+
+The numbers are those of version 0.1.0. `.venv/bin/python scripts/check.py` repeats the tests, the faults and the audit on your computer.
 
 ## How it works
 
