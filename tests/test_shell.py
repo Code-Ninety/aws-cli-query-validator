@@ -6,7 +6,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from aws_cli_query_validator.core.query import HOLE
-from aws_cli_query_validator.core.shell import Command, Hole, read_commands
+from aws_cli_query_validator.core.shell import MAX_NESTING, Command, Hole, read_commands
 
 
 def texts(script: str) -> list[list[str]]:
@@ -51,6 +51,16 @@ def texts(script: str) -> list[list[str]]:
         ("a <<-'E'\n\tit's\n\tE\nc", [["a"], ["c"]]),
         ('a << "E" <<F\nx"\nE\ny"\nF\nc', [["a"], ["c"]]),
         ("a <<E\nnever ends", [["a"]]),
+        ("a <<E; b\nx\nE\nc", [["a"], ["b"], ["c"]]),
+        ("a b>f c", [["a", "b", "c"]]),
+        ("a>f b", [["a", "b"]]),
+        ("a '2'>f \\3>f $'4'>f \"5\">f", [["a", "2", "3", "4", "5"]]),
+        ("a $'' $\"\"", [["a", "", ""]]),
+        ('a "\\$', [["a", "$"]]),
+        ('a "\\X"', [["a", "\\X"]]),
+        ("a $", [["a", "$"]]),
+        ("a $'", [["a", ""]]),
+        ("a $'b\\", [["a", "b"]]),
         ("a $ b", [["a", "$", "b"]]),
         ('a "$"', [["a", "$"]]),
         ("if a; then b; fi", [["if", "a"], ["then", "b"], ["fi"]]),
@@ -84,6 +94,10 @@ def test_words(script: str, expected: list[list[str]]) -> None:
         ("a `b \\\n c`", [["a", "~"], ["b", "c"]]),
         ('a "x `b` y"', [["a", "x ~ y"], ["b"]]),
         ("a <(b c) d", [["a", "~", "d"], ["b", "c"]]),
+        ("a >(b c) d", [["a", "~", "d"], ["b", "c"]]),
+        ("a `` b", [["a", "~", "b"]]),
+        ("a ${b:-''} c", [["a", "~", "c"]]),
+        ("a $'\\X'", [["a", "~"]]),
         ("a $'b\\tc'", [["a", "b~c"]]),
         ("(( $(a b) > 0 ))", [["~"], ["a", "b"]]),
         ("a=$((b 'c)') | d)", [["a=~"], ["b", "c)"], ["d"]]),
@@ -112,6 +126,71 @@ def test_where_every_character_stands() -> None:
         (4, 5, 6, 9, 11, 12, 14),
         (19, 20, 22),
     ]
+
+
+def test_where_what_the_shell_changes_stands() -> None:
+    script = "$ $'\\'\\t' \\b $((1)) a\\"
+    [command] = read_commands(script)
+    assert [word.at for word in command.words] == [(0, 1), (5, 6, 9), (11, 12), (13, 19), (20, 22)]
+    assert [hole.kind for word in command.words for hole in word.holes] == ["variable"] * 2
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        "a # b",
+        "a <<E\nb",
+        "a 'b",
+        'a "b',
+        'a "b\\\\',
+        "a $'b",
+        "a $'\\c",
+        "a $",
+        "a ${b",
+        'a ${b:-"c',
+        "a $((1",
+        "a $(b",
+        "a <",
+        "a b",
+    ],
+)
+@pytest.mark.parametrize("after", ["", " c'\"\nE\nd", "\n) } '\" # $("])
+def test_between_backticks_a_text_is_read_as_if_it_stood_alone(script: str, after: str) -> None:
+    alone = read_commands(" " + script)
+    inside = [
+        command
+        for command in read_commands(f"`{script}`{after}")
+        if 0 < command.words[0].at[0] <= len(script)
+    ]
+    assert inside == alone
+
+
+@pytest.mark.parametrize(
+    ("begin", "end"),
+    [("a $(", ")"), ('a "$(', ')"'), ("a <(", ")"), ("a ${b:-$(", ")}"), ('a ${b:-"$(', ')"}')],
+)
+def test_how_deep_commands_are_read(begin: str, end: str) -> None:
+    levels = MAX_NESTING // 2 if '-"' in begin else MAX_NESTING
+    for depth in (levels - 1, levels, levels + 1, levels + 9):
+        script = f"{begin * depth}a x{end * depth}; b"
+        commands = texts(script)
+        assert commands[-1] == ["b"], script
+        assert len(commands) == min(depth, levels) + 2, script
+
+
+def test_backticks_count_as_a_level() -> None:
+    for depth in (MAX_NESTING - 1, MAX_NESTING):
+        script = f"{'a $(' * depth}a `b`{')' * depth}; c"
+        assert (["b"] in texts(script)) is (depth < MAX_NESTING)
+    for depth in (MAX_NESTING - 2, MAX_NESTING - 1):
+        script = f"{'a $(' * depth}a `b $(c)`{')' * depth}; d"
+        assert (["c"] in texts(script)) is (depth < MAX_NESTING - 1)
+
+
+@pytest.mark.parametrize("part", ["$(b)", "`b`", '${c:-"$(b)"}', "${c:-$(b)}", '"`b`"'])
+def test_what_stands_side_by_side_is_not_nested(part: str) -> None:
+    script = "a " + " ".join([part] * (3 * MAX_NESTING))
+    assert len(read_commands(script)) == 3 * MAX_NESTING + 1
 
 
 def test_commands_stand_in_the_order_of_the_text() -> None:

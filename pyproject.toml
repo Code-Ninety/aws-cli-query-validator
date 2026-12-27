@@ -79,7 +79,7 @@ ignore = [
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "-q"]
 xfail_strict = true
-markers = ["slow: takes seconds; left out when the core is changed on purpose (mutation)"]
+markers = ["slow: takes seconds or Python's whole stack; left out when the core is changed on purpose (mutation)"]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

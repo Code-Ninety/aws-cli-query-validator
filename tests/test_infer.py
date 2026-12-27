@@ -493,6 +493,7 @@ def test_agrees_with_jmespath_on_any_data(data: Any, query: str) -> None:
     assert not false_alarms(query, data)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("around", ["not_null({})", "[{}]", "!{}", "x[?{}]"])
 def test_follows_the_deepest_query_that_is_read(around: str) -> None:
     query = "Owner"

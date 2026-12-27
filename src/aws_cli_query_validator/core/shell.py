@@ -45,7 +45,7 @@ def read_commands(script: str) -> list[Command]:
     Comments and the text of here-documents are skipped. Any text is accepted.
     """
     reader = _Reader(script)
-    reader.commands(0, None)
+    reader.commands(0)
     return sorted(reader.found, key=lambda command: command.words[0].at[0])
 
 
@@ -60,6 +60,7 @@ _PASSED_OVER = re.compile(
 )
 # Two words side by side are no arithmetic: ``$((aws ...) | jq)`` holds commands.
 _COMMANDS_IN_BRACKETS = re.compile(r"\$\(\([ \t]*[A-Za-z_/][\w./=-]*+[ \t]+[\w\"'$/]")
+_SUBSTITUTION = re.compile(r"\$\((?!\()")
 _VARIABLE = re.compile(r"[A-Za-z_]\w*|[0-9@?#$*!-]", re.ASCII)
 _ESCAPE = re.compile(
     r"x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|c.|.", re.DOTALL
@@ -109,12 +110,17 @@ class _Line:
 class _Reader:
     def __init__(self, script: str) -> None:
         self.script = script
+        # Where the part ends that is being read: the script, or what stands between two backticks.
+        # Only a search that could run over a backtick has to be told.
         self.end = len(script)
         self.depth = 0
         self.found: list[Command] = []
 
-    def commands(self, pos: int, closer: str | None) -> tuple[int, bool]:
-        """Read commands up to ``closer``; return the place after it and whether it was there."""
+    def commands(self, pos: int, *, in_brackets: bool = False) -> tuple[int, bool]:
+        """Read commands to the end, or to the ``)`` that ends them.
+
+        Return the place after it and whether it was there.
+        """
         line = _Line()
         brackets = 0
         while pos < self.end:
@@ -133,17 +139,17 @@ class _Reader:
             elif character in ";&|()":
                 line = self.finish(line, documents=line.documents)
                 pos += 1
-                if character == ")" and not brackets and closer:
+                if character == ")" and not brackets and in_brackets:
                     return pos, True
                 brackets = max(brackets + (character == "(") - (character == ")"), 0)
             else:
                 pos = self.word(pos, line)
         self.finish(line)
-        return pos, closer is None
+        return pos, not in_brackets
 
     def redirection(self, pos: int) -> str | None:
-        found = _REDIRECTION.match(self.script, pos, self.end)
-        if not found or self.script.startswith(("<(", ">("), pos, self.end):
+        found = _REDIRECTION.match(self.script, pos)
+        if not found or self.script.startswith(("<(", ">("), pos):
             return None
         return found[0]
 
@@ -169,8 +175,8 @@ class _Reader:
         letters = _Letters()
         begin = pos
         while pos < self.end:
-            if self.script.startswith(("<(", ">("), pos, self.end):
-                pos = self.substitution(pos, pos + 2, letters)
+            if self.script.startswith(("<(", ">("), pos):
+                pos = self.substitution(pos, letters)
             elif self.script[pos] in _ENDS_A_WORD:
                 break
             else:
@@ -205,7 +211,7 @@ class _Reader:
         return pos + 1
 
     def backslash(self, pos: int, letters: _Letters) -> int:
-        if skip := _CONTINUATION.match(self.script, pos, self.end):
+        if skip := _CONTINUATION.match(self.script, pos):
             return skip.end()
         letters.quoted = True
         if pos + 1 >= self.end:
@@ -230,7 +236,7 @@ class _Reader:
             character = self.script[pos]
             if character == '"':
                 return pos + 1
-            if skip := _CONTINUATION.match(self.script, pos, self.end):
+            if skip := _CONTINUATION.match(self.script, pos):
                 pos = skip.end()
             elif character == "`":
                 pos = self.backticks(pos, letters, "backticks")
@@ -249,21 +255,22 @@ class _Reader:
         if not quoted and after in ("'", '"'):
             # ``$'...'`` has its own escapes; of ``$"..."`` only the dollar goes.
             return self.ansi_quotes(pos + 2, letters) if after == "'" else pos + 1
-        if self.script.startswith("$((", pos, self.end) and not _COMMANDS_IN_BRACKETS.match(
-            self.script, pos, self.end
-        ):
+        if self.script.startswith("$((", pos) and not _COMMANDS_IN_BRACKETS.match(self.script, pos):
             letters.fill("variable", pos)
-            return self.brackets(pos + 3, "()", 2, letters, quoted=quoted)
-        if after == "(":
-            return self.substitution(pos, pos + 2, letters)
-        if after == "{":
+            pos, closed = self.brackets(pos + 3, "()", 2, quoted=quoted)
+        elif after == "(":
+            return self.substitution(pos, letters)
+        elif after == "{":
             letters.fill("variable", pos)
-            return self.brackets(pos + 2, "{}", 1, letters, quoted=quoted)
-        if name := _VARIABLE.match(self.script, pos + 1, self.end):
+            pos, closed = self.brackets(pos + 2, "{}", 1, quoted=quoted)
+        elif name := _VARIABLE.match(self.script, pos + 1):
             letters.fill("variable", pos)
             return name.end()
-        letters.add("$", pos)
-        return pos + 1
+        else:
+            letters.add("$", pos)
+            return pos + 1
+        letters.closed = letters.closed and closed
+        return pos
 
     def ansi_quotes(self, pos: int, letters: _Letters) -> int:
         """Read ``$'...'``."""
@@ -286,80 +293,62 @@ class _Reader:
         letters.closed = False
         return pos
 
-    def substitution(self, at: int, pos: int, letters: _Letters) -> int:
-        """Read ``$(...)`` or ``<(...)``, whose commands begin at ``pos``."""
-        letters.fill("command", at)
-        if self.depth >= MAX_NESTING:
-            return self.brackets(pos, "()", 1, letters, quoted=False)
-        self.depth += 1
-        pos, closed = self.commands(pos, ")")
-        self.depth -= 1
+    def substitution(self, pos: int, letters: _Letters) -> int:
+        """Read ``$(...)`` or ``<(...)``."""
+        letters.fill("command", pos)
+        pos, closed = self.nested(pos + 2)
         letters.closed = letters.closed and closed
         return pos
 
+    def nested(self, pos: int) -> tuple[int, bool]:
+        """Read commands in brackets; below the deepest level only look for the end."""
+        if self.depth >= MAX_NESTING:
+            return self.brackets(pos, "()", 1, quoted=False)
+        self.depth += 1
+        result = self.commands(pos, in_brackets=True)
+        self.depth -= 1
+        return result
+
     def backticks(self, at: int, letters: _Letters, kind: Literal["command", "backticks"]) -> int:
         letters.fill(kind, at)
-        stop = next(
-            (
-                found.start()
-                for found in _BACKTICK.finditer(self.script, at + 1, self.end)
-                if found[0] == "`"
-            ),
-            -1,
-        )
-        if stop < 0:
-            letters.closed = False
-            stop = self.end
+        signs = _BACKTICK.finditer(self.script, at + 1, self.end)
+        closing = next((sign for sign in signs if sign[0] == "`"), None)
+        letters.closed = letters.closed and closing is not None
+        outer = self.end
+        self.end = closing.start() if closing else outer
         if self.depth < MAX_NESTING:
-            outer, self.end = self.end, stop
             self.depth += 1
-            self.commands(at + 1, None)
+            self.commands(at + 1)
             self.depth -= 1
-            self.end = outer
-        return min(stop + 1, self.end)
+        self.end = outer
+        return closing.end() if closing else outer
 
-    def brackets(
-        self, pos: int, pair: str, open_now: int, letters: _Letters, *, quoted: bool
-    ) -> int:
-        """Pass over ``${...}`` or ``$((...))``, reading only the commands inside."""
-        while pos < self.end and open_now:
+    def brackets(self, pos: int, pair: str, still_open: int, *, quoted: bool) -> tuple[int, bool]:
+        """Pass over ``${...}`` or ``$((...))``, reading only the commands inside.
+
+        Return the place after it and whether it was closed. Whatever is not closed inside goes
+        on to the end, so that one answer is enough.
+        """
+        while pos < self.end and still_open:
             character = self.script[pos]
             if character == "\\":
                 pos = min(pos + 2, self.end)
             elif character == "'" and not quoted:
-                pos = self.single_quotes(pos + 1, _Letters()) if letters.closed else self.end
-                letters.closed = letters.closed and self.script[pos - 1] == "'"
+                pos = self.single_quotes(pos + 1, _Letters())
             elif character == '"':
-                pos = self.quotes_in_brackets(pos + 1, letters)
-            elif self.script.startswith("$(", pos, self.end) and not self.script.startswith(
-                "$((", pos, self.end
-            ):
-                pos = self.substitution_in_brackets(pos, letters)
+                pos = self.quotes_in_brackets(pos + 1)
+            elif self.depth < MAX_NESTING and _SUBSTITUTION.match(self.script, pos):
+                pos, _ = self.nested(pos + 2)
             else:
-                open_now += (character == pair[0]) - (character == pair[1])
+                still_open += (character == pair[0]) - (character == pair[1])
                 pos += 1
-        letters.closed = letters.closed and not open_now
-        return pos
+        return pos, not still_open
 
-    def quotes_in_brackets(self, pos: int, letters: _Letters) -> int:
+    def quotes_in_brackets(self, pos: int) -> int:
         if self.depth < MAX_NESTING:
-            inside = _Letters()
             self.depth += 1
-            pos = self.double_quotes(pos, inside)
+            pos = self.double_quotes(pos, _Letters())
             self.depth -= 1
-            letters.closed = letters.closed and inside.closed
             return pos
-        for found in _QUOTE.finditer(self.script, pos, self.end):
-            if found[0] == '"':
-                return found.end()
-        letters.closed = False
-        return self.end
-
-    def substitution_in_brackets(self, pos: int, letters: _Letters) -> int:
-        if self.depth >= MAX_NESTING:
-            # Its bracket is counted like any other.
-            return pos + 1
-        inside = _Letters()
-        pos = self.substitution(pos, pos + 2, inside)
-        letters.closed = letters.closed and inside.closed
-        return pos
+        signs = _QUOTE.finditer(self.script, pos, self.end)
+        return next((sign.end() for sign in signs if sign[0] == '"'), self.end)
