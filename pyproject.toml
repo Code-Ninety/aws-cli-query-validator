@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aws-cli-query-validator"
-version = "0.1.0"
+version = "1.0.0"
 description = "Finds wrong field names in the --query part of AWS CLI commands in your scripts"
 readme = "README.md"
 license = "MIT"
