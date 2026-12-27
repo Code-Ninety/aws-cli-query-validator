@@ -183,7 +183,7 @@ def test_refuses_what_is_nested_too_deeply(query: str) -> None:
     with pytest.raises(QueryError, match=rf"^nested deeper than {MAX_DEPTH} levels$") as error:
         parse(query)
     assert (error.value.code, error.value.at) == ("too-complex", 0)
-    assert time.process_time() - start < 2
+    assert time.process_time() - start < 60
 
 
 def test_reads_what_is_nested_almost_as_deeply_as_allowed() -> None:

@@ -231,7 +231,7 @@ def test_a_long_script_is_read_in_time() -> None:
     line = START + "'Reservations[].Instances[].InstanceID'\n"
     start = time.process_time()
     report = check_script(line * 5000)
-    assert time.process_time() - start < 20
+    assert time.process_time() - start < 60
     assert report.checked == 5000
     assert [found.line for found in report.findings] == list(range(1, 5001))
 

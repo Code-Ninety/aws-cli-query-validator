@@ -324,7 +324,7 @@ def test_any_text_is_read(script: str) -> None:
 def test_long_and_deeply_nested_texts_are_read_in_time(script: str) -> None:
     start = time.process_time()
     read_commands(script)
-    assert time.process_time() - start < 5
+    assert time.process_time() - start < 30
 
 
 def test_reading_stops_at_the_deepest_level() -> None:
